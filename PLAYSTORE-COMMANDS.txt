@@ -1,0 +1,23 @@
+# Google Play Store (.aab) Packaging Commands (Bubblewrap TWA)
+
+# Step 1: Install Node.js (v18+) & Bubblewrap CLI
+npm install -g @bubblewrap/cli
+
+# Step 2: Initialize Android TWA Project using your live Vercel URL
+mkdir bizconnect-android && cd bizconnect-android
+bubblewrap init --manifest="https://YOUR-VERCEL-APP.vercel.app/manifest.json"
+
+# Prompts during init:
+# - Domain: YOUR-VERCEL-APP.vercel.app
+# - Application name: BizConnect
+# - Package ID: com.bizconnect.app
+# - Display mode: standalone
+# - Status bar color: #091124
+# - Splash screen color: #091124
+# - Icon URL: https://YOUR-VERCEL-APP.vercel.app/icon-512.png
+
+# Step 3: Build signed Play Store Bundle (.aab)
+bubblewrap build
+
+# Output file generated: app-release-bundle.aab
+# Step 4: Copy SHA-256 fingerprint shown after build into .well-known/assetlinks.json on GitHub!

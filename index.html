@@ -1,376 +1,547 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BizConnect v12-FuturePro</title>
-  <meta name="theme-color" content="#0f172a" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <meta name="theme-color" content="#0b1120" />
   <style>
     :root {
-      --bg: #0f172a;
+      --bg: #0b1120;
       --surface: #1e293b;
-      --surface-2: #273549;
-      --gold: #d4af37;
-      --gold-light: #f5d061;
+      --surface-light: #334155;
+      --gold: #eab308;
+      --gold-dark: #ca8a04;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #334155;
       --danger: #ef4444;
       --success: #22c55e;
-      --accent: #3b82f6;
+      --blue: #3b82f6;
+      --border: #334155;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 76px; }
-    button { cursor: pointer; border: none; border-radius: 10px; font-weight: 600; transition: 0.15s; }
-    button:active { transform: scale(0.97); }
-    input, textarea, select {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 76px; overflow-x: hidden; }
+    
+    /* Install Banner */
+    #installBanner {
+      display: none;
+      background: linear-gradient(90deg, #b45309, #eab308);
+      color: #000;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
     }
-    input:focus, textarea:focus, select:focus { border-color: var(--gold); }
-    .hidden { display: none !important; }
-
-    /* Auth Screen */
-    #authScreen {
-      min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
-      padding: 24px; max-width: 440px; margin: 0 auto;
+    #installBanner button {
+      background: #0b1120;
+      color: #fde047;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .ec-badge {
-      width: 68px; height: 68px; border-radius: 18px; background: #182238;
-      border: 2px solid var(--gold); color: var(--gold-light); font-size: 28px;
-      font-weight: 800; display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 14px; box-shadow: 0 6px 20px rgba(212, 175, 55, 0.25);
-    }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; margin-bottom: 14px;
-    }
-    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #0f172a; padding: 11px 16px; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 9px 14px; }
-    .btn-danger { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); padding: 7px 11px; font-size: 12px; }
-    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
 
     /* Header */
     header {
-      position: sticky; top: 0; z-index: 40; background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
-      padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .header-logo {
-      width: 40px; height: 40px; border-radius: 11px; background: #182238;
-      border: 2px solid var(--gold); color: var(--gold-light); font-weight: 800;
-      font-size: 16px; display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; user-select: none;
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1e293b, #090d16);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
     }
-    .search-wrap { flex: 1; position: relative; }
-    .search-wrap input { padding: 8px 12px; border-radius: 20px; background: var(--surface); }
+    .search-box {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 8px 14px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
 
-    /* Container */
-    main { max-width: 640px; margin: 0 auto; padding: 14px; }
-    .row { display: flex; align-items: center; gap: 8px; }
-    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .badge {
-      font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 600;
-      background: rgba(212, 175, 55, 0.16); color: var(--gold-light); border: 1px solid rgba(212, 175, 55, 0.35);
+    /* Containers & Cards */
+    .container { max-width: 600px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
-    .badge-blue { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
-    .verified { color: #38bdf8; font-weight: 700; margin-left: 4px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .user-info { display: flex; align-items: center; gap: 10px; }
     .avatar {
-      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
-      background: var(--surface-2); border: 1px solid var(--gold); display: flex;
-      align-items: center; justify-content: center; font-weight: 700; color: var(--gold-light);
-      flex-shrink: 0; overflow: hidden;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-light);
+      border: 1.5px solid var(--gold);
     }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .badge-verified { color: var(--blue); font-size: 14px; margin-left: 4px; }
+    .badge-boost { background: rgba(234, 179, 8, 0.2); color: var(--gold); font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .tag-proposal { background: rgba(34, 197, 94, 0.2); color: var(--success); font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 700; display: inline-block; margin-bottom: 6px; }
+
+    /* Forms & Buttons */
+    input, textarea, select {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .btn {
+      background: var(--gold);
+      color: #000;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-whatsapp { background: #16a34a; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .action-chip {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .action-chip.liked { border-color: var(--danger); color: var(--danger); }
+    .action-chip.boosted { border-color: var(--gold); color: var(--gold); }
 
     /* Bottom Nav */
     nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: rgba(15, 23, 42, 0.98); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 950;
     }
-    .nav-btn {
-      background: transparent; color: var(--muted); display: flex; flex-direction: column;
-      align-items: center; gap: 3px; font-size: 11px; padding: 6px 0; border-radius: 8px;
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 11px;
+      gap: 4px;
+      cursor: pointer;
     }
-    .nav-btn.active { color: var(--gold-light); }
-    .nav-icon { font-size: 18px; }
+    .nav-item.active { color: var(--gold); font-weight: 700; }
+    .nav-item span.ico { font-size: 19px; }
 
     /* Modals */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 60;
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
+    .modal.open { display: flex; }
     .modal-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
     }
 
-    /* Visiting Card */
-    .visiting-card {
-      background: linear-gradient(135deg, #182238 0%, #0f172a 100%);
-      border: 1.5px solid var(--gold); border-radius: 16px; padding: 18px;
-      position: relative; overflow: hidden; margin-top: 12px;
+    /* Wiki Infobox */
+    .wiki-box {
+      background: #0f172a;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
     }
-    .chat-box {
-      height: 260px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin: 10px 0;
+    .wiki-title {
+      background: rgba(234, 179, 8, 0.15);
+      color: var(--gold);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
     }
-    .msg { max-width: 78%; padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4; }
-    .msg.me { align-self: flex-end; background: var(--gold); color: #0f172a; font-weight: 500; }
-    .msg.them { align-self: flex-start; background: var(--surface-2); color: var(--text); }
-    video { width: 100%; border-radius: 12px; background: #000; max-height: 340px; margin-top: 8px; }
-    .sector-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .sector-item {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; text-align: left; color: var(--text);
+    .wiki-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
     }
-    .sector-item.selected { border-color: var(--gold); background: rgba(212, 175, 55, 0.1); }
+    .social-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .social-pill {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #fff;
+      background: var(--surface-light);
+    }
+    .phone-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .phone-row input { margin-bottom: 0; }
+    .hidden { display: none !important; }
+    video { width: 100%; border-radius: 10px; max-height: 360px; background: #000; margin-top: 8px; }
+    .comment-list { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 13px; }
+    .comment-item { background: #0f172a; padding: 6px 10px; border-radius: 6px; margin-bottom: 6px; }
   </style>
 </head>
 <body>
 
-  <!-- AUTH SCREEN -->
-  <section id="authScreen">
-    <div class="ec-badge">EC</div>
-    <h1 style="text-align:center; font-size:22px; margin-bottom:4px;">BizConnect <span style="color:var(--gold-light);">v12-FuturePro</span></h1>
-    <p style="text-align:center; color:var(--muted); font-size:13px; margin-bottom:18px;">Professional Business Network, Work Proposals &amp; Video Hub</p>
+  <!-- Chrome App Install Banner -->
+  <div id="installBanner">
+    <span>📲 BizConnect App इंस्टॉल करें (तेज़ अनुभव)</span>
+    <button onclick="triggerInstall()">Install App</button>
+  </div>
 
-    <div class="card">
-      <div class="row" style="margin-bottom:12px;">
-        <button type="button" id="tabLoginBtn" class="btn-gold" style="flex:1;" onclick="switchAuthMode('login')">Login</button>
-        <button type="button" id="tabSignupBtn" class="btn-outline" style="flex:1;" onclick="switchAuthMode('signup')">Create Account</button>
+  <!-- Auth Screen -->
+  <div id="authScreen" class="container" style="padding-top: 30px;">
+    <div class="card" style="text-align: center;">
+      <div class="logo-badge" style="width: 64px; height: 64px; font-size: 26px; margin: 0 auto 12px;">EC</div>
+      <h2 style="color: var(--gold); margin-bottom: 4px;">BizConnect v12-FuturePro</h2>
+      <p style="color: var(--muted); font-size: 13px; margin-bottom: 18px;">Business Network, Proposals & Media Hub</p>
+
+      <div id="loginForm">
+        <input type="text" id="loginPhone" placeholder="मोबाइल नंबर या ईमेल दर्ज करें" />
+        <input type="password" id="loginPass" placeholder="पासवर्ड दर्ज करें" />
+        <button class="btn" style="width: 100%;" onclick="handleLogin()">Login करें</button>
+        <p style="margin-top: 12px; font-size: 13px; color: var(--muted);">
+          नया अकाउंट बनाएं? <a href="#" style="color: var(--gold);" onclick="toggleAuthMode(true)">Sign Up करें</a>
+        </p>
       </div>
 
-      <div id="signupFields" class="hidden" style="display:flex; flex-direction:column; gap:10px; margin-bottom:10px;">
-        <input type="text" id="authName" placeholder="Full Name / Business Name" />
-        <input type="text" id="authHeadline" placeholder="Headline (e.g. Manufacturer, IT Consultant)" />
-        <select id="authSector">
-          <option value="Manufacturing & Trade">Manufacturing &amp; Trade</option>
-          <option value="IT & Software">IT &amp; Software</option>
-          <option value="Retail & E-Commerce">Retail &amp; E-Commerce</option>
-          <option value="Real Estate & Infra">Real Estate &amp; Infra</option>
-          <option value="Finance & Consulting">Finance &amp; Consulting</option>
-          <option value="Logistics & Supply">Logistics &amp; Supply</option>
+      <div id="signupForm" class="hidden">
+        <input type="text" id="regName" placeholder="पूरा नाम / कंपनी का नाम" />
+        <select id="regSector">
+          <option value="IT & Software">IT & Software</option>
+          <option value="Real Estate & Construction">Real Estate & Construction</option>
+          <option value="E-Commerce & Retail">E-Commerce & Retail</option>
+          <option value="Finance & Consulting">Finance & Consulting</option>
+          <option value="Manufacturing & Trade">Manufacturing & Trade</option>
+          <option value="Media & Marketing">Media & Marketing</option>
         </select>
-        <div class="row">
-          <input type="tel" id="authPhone" placeholder="Phone Number (+91...)" />
-          <button type="button" class="btn-outline btn-sm" onclick="pickContact('authPhone')" title="Pick from Contacts">📇</button>
+        <div class="phone-row">
+          <input type="tel" id="regPhone" placeholder="WhatsApp / मोबाइल नंबर" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="pickContact('regPhone')" title="फ़ोन कॉन्टैक्ट्स से चुनें">📇</button>
         </div>
-      </div>
-
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <input type="email" id="authEmail" placeholder="Email Address" />
-        <input type="password" id="authPass" placeholder="Password" />
-        <button type="button" class="btn-gold" onclick="handleAuthSubmit()">Continue</button>
-      </div>
-
-      <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
-        <p style="font-size:12px; color:var(--muted); text-align:center; margin-bottom:8px;">Instant Access</p>
-        <div class="row">
-          <button type="button" class="btn-outline btn-sm" style="flex:1;" onclick="demoLogin('founder')">⚡ Demo Founder</button>
-          <button type="button" class="btn-outline btn-sm" style="flex:1;" onclick="demoLogin('partner')">⚡ Demo Partner</button>
-        </div>
+        <input type="password" id="regPass" placeholder="पासवर्ड बनाएं" />
+        <button class="btn" style="width: 100%;" onclick="handleSignup()">नया अकाउंट बनाएं</button>
+        <p style="margin-top: 12px; font-size: 13px; color: var(--muted);">
+          पहले से अकाउंट है? <a href="#" style="color: var(--gold);" onclick="toggleAuthMode(false)">Login करें</a>
+        </p>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- MAIN APP -->
+  <!-- Main App Shell -->
   <div id="appShell" class="hidden">
     <header>
-      <div class="header-logo" id="ecLogoTap" onclick="handleAdminTap()" title="BizConnect EC">EC</div>
-      <div class="search-wrap">
-        <input type="search" id="globalSearch" placeholder="Search users, posts, proposals, sectors..." oninput="renderAll()" />
-      </div>
-      <button type="button" id="installPwaBtn" class="btn-gold btn-sm hidden" onclick="installPWA()">Install</button>
+      <div class="logo-badge" id="ecLogoBtn" onclick="handleLogoTap()" title="BizConnect EC">EC</div>
+      <input type="text" id="globalSearch" class="search-box" placeholder="पोस्ट, प्रस्ताव, सेक्टर या यूज़र खोजें..." oninput="renderAll()" />
+      <button class="icon-btn" onclick="openModal('settingsModal')" title="Settings & Trust Pages">⚙️</button>
     </header>
 
-    <main>
-      <!-- HOME TAB -->
+    <main class="container">
+      <!-- TAB 1: HOME (LinkedIn + Social + Proposals) -->
       <section id="tab-home">
         <div class="card">
-          <div class="between" style="margin-bottom:10px;">
-            <strong style="font-size:15px;">Create Post or Work Proposal</strong>
-            <select id="postType" style="width:auto; padding:6px 10px; font-size:12px;" onchange="toggleProposalFields()">
-              <option value="post">Business Post</option>
-              <option value="proposal">Work Proposal</option>
-            </select>
+          <h4 style="margin-bottom: 8px; color: var(--gold);">✍️ बिज़नेस पोस्ट या काम का प्रस्ताव (Work Proposal)</h4>
+          <select id="postType">
+            <option value="post">📢 सामान्य बिज़नेस पोस्ट</option>
+            <option value="proposal">💼 काम का प्रस्ताव (Work Proposal)</option>
+          </select>
+          <textarea id="postText" rows="3" placeholder="अपने बिज़नेस अपडेट या काम के प्रस्ताव का विवरण लिखें..."></textarea>
+          <div class="phone-row">
+            <input type="tel" id="postWhatsapp" placeholder="प्रस्ताव हेतु WhatsApp नंबर (वैकल्पिक)" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="pickContact('postWhatsapp')">📇 कॉन्टैक्ट</button>
           </div>
-          <textarea id="postContent" rows="3" placeholder="Share business updates, requirements, or partnership offers..."></textarea>
-          <div id="proposalFields" class="hidden" style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
-            <input type="text" id="proposalBudget" placeholder="Budget / Offer Value (e.g. ₹50,000 / Project)" />
-            <div class="row">
-              <input type="tel" id="proposalContact" placeholder="Contact Number for Applicants" />
-              <button type="button" class="btn-outline btn-sm" onclick="pickContact('proposalContact')">📇 Pick</button>
-            </div>
-          </div>
-          <div class="between" style="margin-top:10px;">
-            <select id="postSector" style="width:auto; padding:7px 10px; font-size:12px;">
-              <option value="Manufacturing & Trade">Manufacturing &amp; Trade</option>
-              <option value="IT & Software">IT &amp; Software</option>
-              <option value="Retail & E-Commerce">Retail &amp; E-Commerce</option>
-              <option value="Real Estate & Infra">Real Estate &amp; Infra</option>
-              <option value="Finance & Consulting">Finance &amp; Consulting</option>
-              <option value="Logistics & Supply">Logistics &amp; Supply</option>
-            </select>
-            <button type="button" class="btn-gold btn-sm" onclick="createPost()">Publish</button>
-          </div>
+          <button class="btn" style="width: 100%;" onclick="createPost()">पब्लिश करें</button>
         </div>
-
-        <div id="feedContainer"></div>
+        <div id="homeFeed"></div>
       </section>
 
-      <!-- VIDEO TAB -->
+      <!-- TAB 2: VIDEO (Cloudinary Upload + Feed) -->
       <section id="tab-video" class="hidden">
         <div class="card">
-          <strong style="font-size:15px; display:block; margin-bottom:8px;">Upload Business Pitch / Product Video</strong>
-          <input type="text" id="videoTitle" placeholder="Video Title or Product Description" style="margin-bottom:8px;" />
-          <input type="file" id="videoFile" accept="video/*" style="margin-bottom:8px;" />
-          <div class="between">
-            <span id="videoUploadStatus" style="font-size:12px; color:var(--muted);">Cloudinary (qhhfzxmh) + Local Fallback</span>
-            <button type="button" class="btn-gold btn-sm" onclick="uploadVideo()">Upload Video</button>
-          </div>
+          <h4 style="margin-bottom: 8px; color: var(--gold);">🎥 बिज़नेस वीडियो अपलोड करें</h4>
+          <input type="text" id="videoTitle" placeholder="वीडियो का शीर्षक या विवरण लिखें..." />
+          <input type="file" id="videoFile" accept="video/*" />
+          <button class="btn" id="uploadVideoBtn" style="width: 100%;" onclick="uploadVideoCloudinary()">Cloudinary पर अपलोड करें</button>
+          <p id="uploadStatus" style="font-size: 12px; color: var(--muted); margin-top: 6px;"></p>
         </div>
-        <div id="videoContainer"></div>
+        <div id="videoFeed"></div>
       </section>
 
-      <!-- SECTORS TAB -->
+      <!-- TAB 3: SECTORS & TRENDING DIRECTORY -->
       <section id="tab-sectors" class="hidden">
-        <div class="between" style="margin-bottom:10px;">
-          <h2 style="font-size:17px;">Business Sectors &amp; Directory</h2>
-          <button type="button" class="btn-outline btn-sm" onclick="clearSectorFilter()">All Sectors</button>
+        <div class="card">
+          <h4 style="color: var(--gold); margin-bottom: 8px;">🏢 बिज़नेस सेक्टर्स और यूज़र डायरेक्टरी</h4>
+          <select id="sectorFilter" onchange="renderSectors()">
+            <option value="ALL">सभी बिज़नेस सेक्टर्स</option>
+            <option value="IT & Software">IT & Software</option>
+            <option value="Real Estate & Construction">Real Estate & Construction</option>
+            <option value="E-Commerce & Retail">E-Commerce & Retail</option>
+            <option value="Finance & Consulting">Finance & Consulting</option>
+            <option value="Manufacturing & Trade">Manufacturing & Trade</option>
+            <option value="Media & Marketing">Media & Marketing</option>
+          </select>
         </div>
-        <div class="sector-grid" id="sectorGrid" style="margin-bottom:14px;"></div>
-        <h3 style="font-size:15px; margin-bottom:8px;">Network Members</h3>
-        <div id="directoryContainer"></div>
+        <div id="directoryList"></div>
       </section>
 
-      <!-- PROFILE TAB -->
+      <!-- TAB 4: PROFILE (Instagram + Wikipedia + Social Hub) -->
       <section id="tab-profile" class="hidden">
-        <div class="card">
-          <div class="between">
-            <div class="row">
-              <div class="avatar" style="width:58px; height:58px; font-size:20px;" id="profileAvatar">EC</div>
-              <div>
-                <div class="row">
-                  <strong id="profileName" style="font-size:17px;">User</strong>
-                  <span id="profileVerifiedBadge" class="verified hidden">✔</span>
-                </div>
-                <p id="profileHeadline" style="font-size:13px; color:var(--muted);">Business Member</p>
-                <span class="badge" id="profileSectorBadge">Sector</span>
-              </div>
-            </div>
-            <button type="button" class="btn-outline btn-sm" onclick="openEditProfile()">Edit</button>
-          </div>
-
-          <div style="margin-top:12px;">
-            <label style="font-size:12px; color:var(--muted);">Upload Profile Photo</label>
-            <input type="file" accept="image/*" onchange="updateProfilePhoto(event)" style="margin-top:4px;" />
-          </div>
-
-          <!-- Digital Visiting Card -->
-          <div class="visiting-card" id="visitingCardBox">
-            <div class="between">
-              <span class="badge">EC DIGITAL VISITING CARD</span>
-              <strong style="color:var(--gold-light); font-size:13px;">BizConnect</strong>
-            </div>
-            <h3 id="vcName" style="margin-top:10px; font-size:18px;">Name</h3>
-            <p id="vcHeadline" style="color:var(--muted); font-size:13px;">Headline</p>
-            <div style="margin-top:10px; font-size:13px; line-height:1.6;">
-              <div>📞 <span id="vcPhone">Not set</span></div>
-              <div>✉️ <span id="vcEmail">email@example.com</span></div>
-              <div>🌐 <span id="vcSocial">No social link</span></div>
-            </div>
-            <div class="row" style="margin-top:12px;">
-              <button type="button" class="btn-gold btn-sm" onclick="shareVisitingCard()">Share Card</button>
-              <button type="button" class="btn-outline btn-sm" onclick="openChatList()">💬 Messages (<span id="unreadCount">0</span>)</button>
-            </div>
-          </div>
-
-          <!-- Wikipedia Style Bio -->
-          <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
-            <div class="between" style="margin-bottom:6px;">
-              <strong style="font-size:15px;">📖 Wikipedia-Style Biography</strong>
-              <button type="button" class="btn-outline btn-sm" onclick="openEditProfile()">Edit Bio</button>
-            </div>
-            <p id="profileBio" style="font-size:13px; color:#cbd5e1; line-height:1.55; white-space:pre-line;"></p>
-          </div>
-
-          <div class="row" style="margin-top:14px;">
-            <button type="button" class="btn-outline btn-sm" style="flex:1;" onclick="openPrivacyModal()">Privacy Policy</button>
-            <button type="button" class="btn-danger" style="flex:1;" onclick="logoutUser()">Logout</button>
-          </div>
-        </div>
+        <div class="card" id="profileCard"></div>
       </section>
     </main>
 
-    <!-- BOTTOM NAV -->
+    <!-- Bottom 4 Tabs -->
     <nav class="bottom-nav">
-      <button type="button" class="nav-btn active" id="nav-home" onclick="switchTab('home')">
-        <span class="nav-icon">🏠</span><span>Home</span>
+      <button class="nav-item active" onclick="switchTab('home', this)">
+        <span class="ico">🏠</span><span>Home</span>
       </button>
-      <button type="button" class="nav-btn" id="nav-video" onclick="switchTab('video')">
-        <span class="nav-icon">🎬</span><span>Video</span>
+      <button class="nav-item" onclick="switchTab('video', this)">
+        <span class="ico">🎬</span><span>Video</span>
       </button>
-      <button type="button" class="nav-btn" id="nav-sectors" onclick="switchTab('sectors')">
-        <span class="nav-icon">🏢</span><span>Sectors</span>
+      <button class="nav-item" onclick="switchTab('sectors', this)">
+        <span class="ico">📊</span><span>Sectors</span>
       </button>
-      <button type="button" class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
-        <span class="nav-icon">👤</span><span>Profile</span>
+      <button class="nav-item" onclick="switchTab('profile', this)">
+        <span class="ico">👤</span><span>Profile</span>
       </button>
     </nav>
   </div>
 
-  <!-- MODAL CONTAINER -->
-  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
-    <div class="modal-box" id="modalContent"></div>
+  <!-- User Action / Message Modal (Directory) -->
+  <div id="userActionModal" class="modal">
+    <div class="modal-box" id="userActionContent"></div>
+  </div>
+
+  <!-- Settings & Trust Pages Modal -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="color:var(--gold);">⚙️ Settings & Company Info</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      
+      <button class="btn" style="width:100%; margin-bottom:12px;" onclick="triggerInstall()">📲 Install BizConnect App (PWA)</button>
+
+      <div class="card" style="background:#0f172a;">
+        <h4 style="color:var(--gold); margin-bottom:6px;">ℹ️ About BizConnect</h4>
+        <p style="font-size:13px; color:var(--muted); line-height:1.5;">
+          BizConnect v12-FuturePro एक आधुनिक B2B और प्रोफेशनल नेटवर्किंग प्लेटफ़ॉर्म है जहाँ उद्यमी, फ्रीलांसर और कंपनियाँ काम के प्रस्ताव साझा कर सकते हैं, वीडियो शोकेस कर सकते हैं और सीधे संवाद कर सकते हैं।
+        </p>
+      </div>
+
+      <div class="card" style="background:#0f172a;">
+        <h4 style="color:var(--gold); margin-bottom:6px;">🔒 Privacy Policy</h4>
+        <p style="font-size:13px; color:var(--muted); line-height:1.5;">
+          हम आपकी गोपनीयता का सम्मान करते हैं। आपके द्वारा साझा की गई प्रोफ़ाइल जानकारी, सोशल लिंक और कॉन्टैक्ट विवरण केवल आपके बिज़नेस नेटवर्किंग अनुभव को बेहतर बनाने के लिए उपयोग किए जाते हैं।
+        </p>
+      </div>
+
+      <div class="card" style="background:#0f172a;">
+        <h4 style="color:var(--gold); margin-bottom:6px;">📜 Terms & Conditions</h4>
+        <p style="font-size:13px; color:var(--muted); line-height:1.5;">
+          प्लेटफ़ॉर्म पर केवल वैध बिज़नेस प्रस्ताव और पेशेवर सामग्री ही साझा करें। स्पैम, भ्रामक जानकारी या किसी भी प्रकार के दुरुपयोग पर अकाउंट प्रतिबंधित किया जा सकता है।
+        </p>
+      </div>
+
+      <div class="card" style="background:#0f172a;">
+        <h4 style="color:var(--gold); margin-bottom:6px;">📞 Support & Contact</h4>
+        <p style="font-size:13px; color:var(--muted); line-height:1.5;">
+          किसी भी सहायता या बिज़नेस पूछताछ के लिए संपर्क करें:<br/>
+          ईमेल: support@bizconnect.in<br/>
+          हेल्पलाइन: +91 98765 43210
+        </p>
+      </div>
+
+      <button class="btn btn-danger" style="width:100%;" onclick="logout()">🚪 Logout करें</button>
+    </div>
+  </div>
+
+  <!-- Hidden Owner Admin Panel Modal (5 Taps on EC Logo + PIN) -->
+  <div id="adminModal" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="color:var(--gold);">🛡️ Owner Admin Control Panel</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('adminModal')">✕</button>
+      </div>
+
+      <div class="card" style="background:#0f172a;">
+        <h4 style="margin-bottom:8px;">🔑 Admin PIN बदलें</h4>
+        <div class="phone-row">
+          <input type="password" id="newAdminPin" placeholder="नया 4-अंकों का PIN" maxlength="6" />
+          <button class="btn btn-sm" onclick="changeAdminPin()">अपडेट</button>
+        </div>
+      </div>
+
+      <div class="card" style="background:#0f172a;">
+        <h4 style="margin-bottom:8px;">👥 यूज़र्स कंट्रोल (Blue Tick ✔️ / Delete)</h4>
+        <div id="adminUsersList"></div>
+      </div>
+
+      <div class="card" style="background:#0f172a;">
+        <h4 style="margin-bottom:8px;">📝 सभी पोस्ट्स कंट्रोल</h4>
+        <div id="adminPostsList"></div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const CLOUDINARY_CLOUD = 'qhhfzxmh';
-    const CLOUDINARY_PRESET = 'bizconnect';
-    const SECTORS = [
-      'Manufacturing & Trade',
-      'IT & Software',
-      'Retail & E-Commerce',
-      'Real Estate & Infra',
-      'Finance & Consulting',
-      'Logistics & Supply'
-    ];
+    // PWA Service Worker & Install Prompt
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').style.display = 'flex';
+    });
+    function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+          document.getElementById('installBanner').style.display = 'none';
+        });
+      } else {
+        alert('ऐप इंस्टॉल करने के लिए Chrome के ऊपर दाएँ कोने में (⋮) मेनू पर टैप करें और "Add to Home screen" या "Install App" चुनें।');
+      }
+    }
 
-    const DEFAULT_STATE = {
+    // State & Storage Initialization
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231e293b'/><text x='50' y='58' font-size='42' text-anchor='middle' fill='%23eab308' font-family='sans-serif' font-weight='bold'>BC</text></svg>";
+
+    let db = JSON.parse(localStorage.getItem('bizconnect_v12_db')) || {
       adminPin: '1234',
       users: [
         {
           id: 'u1',
-          name: 'Aarav Sharma',
-          email: 'aarav@bizconnect.in',
-          pass: '123456',
-          headline: 'Founder, Apex Industrial Supplies',
-          sector: 'Manufacturing & Trade',
-          phone: '+91 9876543210',
-          social: 'linkedin.com/in/aaravsharma',
+          name: 'Aarav Sharma (TechNova)',
+          phone: '919876543210',
+          pass: '1234',
+          sector: 'IT & Software',
           verified: true,
-          blocked: false,
-          photo: '',
-          bio: 'Aarav Sharma is an Indian entrepreneur and industrial supplier based in Uttar Pradesh. He leads B2B procurement and wholesale distribution across North India.'
+          avatar: DEFAULT_AVATAR,
+          followers: [],
+          blocked: [],
+          messages: [],
+          socials: { instagram: 'https://instagram.com', youtube: 'https://youtube.com', linkedin: 'https://linkedin.com', facebook: 'https://facebook.com', whatsapp: '919876543210' },
+          wiki: {
+            title: 'Aarav Sharma',
+            role: 'Founder & CEO, TechNova Solutions',
+            location: 'Noida, Uttar Pradesh',
+            experience: '10+ Years in Enterprise SaaS',
+            bio: 'आधुनिक बिज़नेस ऑटोमेशन और क्लाउड प्लेटफ़ॉर्म विशेषज्ञ।'
+          }
         },
         {
           id: 'u2',
-          name: 'Priya Verma',
-          email: 'priya@bizconnect.in',
-          pass: '123456',
-          headline: 'Director, NovaCloud Tech Solutions',
-          sector: 'IT & Software',
-          phone: '+91 9123456780',
-          social: 'instagram.com/novacloud.in',
+          name: 'Priya Verma Estates',
+          phone: '919123456789',
+          pass: '1234',
+          sector: 'Real Estate & Construction',
           verified: true,
-          blocked: false,
-          photo: '',
-          bio: 'Priya Verma is a software architect specializing in mobile commerce, cloud infrastructure, and enterprise automation.'
+          avatar: DEFAULT_AVATAR,
+          followers: [],
+          blocked: [],
+          messages: [],
+          socials: { instagram: '', youtube: '', linkedin: '', facebook: '', whatsapp: '919123456789' },
+          wiki: {
+            title: 'Priya Verma',
+            role: 'Commercial Property Consultant',
+            location: 'Lucknow, India',
+            experience: '8 Years in Commercial Infrastructure',
+            bio: 'कमर्शियल ऑफिस स्पेस और इंडस्ट्रियल प्रोजेक्ट्स की सलाहकार।'
+          }
         }
       ],
       posts: [
@@ -378,837 +549,658 @@
           id: 'p1',
           userId: 'u1',
           type: 'proposal',
-          sector: 'Manufacturing & Trade',
-          content: 'Looking for reliable packaging box manufacturers in North India for monthly bulk orders of 25,000 corrugated cartons.',
-          budget: '₹1,20,000 / Month',
-          contact: '+91 9876543210',
+          text: 'हमें अपने नए E-Commerce प्रोजेक्ट के लिए अनुभवी UI/UX डिज़ाइनर और डिजिटल मार्केटिंग एजेंसी की आवश्यकता है। इच्छुक पार्टनर सीधे WhatsApp पर संपर्क करें।',
+          whatsapp: '919876543210',
+          likes: [],
           boosted: true,
-          applicants: [],
-          reports: 0,
-          createdAt: Date.now() - 3600000
-        },
-        {
-          id: 'p2',
-          userId: 'u2',
-          type: 'post',
-          sector: 'IT & Software',
-          content: 'Launched our new GST & Inventory automation module for MSMEs. Happy to connect with retail distributors!',
-          budget: '',
-          contact: '',
-          boosted: false,
-          applicants: [],
-          reports: 0,
-          createdAt: Date.now() - 7200000
+          comments: [{ user: 'Priya Verma Estates', text: 'बेहतरीन अवसर! हम संपर्क कर रहे हैं।' }],
+          createdAt: '2 घंटे पहले'
         }
       ],
-      videos: [],
-      chats: {},
-      currentUserId: null
+      videos: [
+        {
+          id: 'v1',
+          userId: 'u2',
+          title: 'Smart Commercial Hub - प्रोजेक्ट ओवरव्यू',
+          url: 'https://res.cloudinary.com/demo/video/upload/elephants.mp4',
+          likes: [],
+          boosted: false,
+          createdAt: 'आज'
+        }
+      ]
     };
 
-    let state = loadState();
-    let authMode = 'login';
-    let selectedSectorFilter = '';
-    let activeChatUserId = null;
-    let tapCount = 0;
-    let tapTimer = null;
-    let deferredPrompt = null;
+    let currentUser = JSON.parse(localStorage.getItem('bizconnect_v12_user')) || null;
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem('bizconnect_v12_state');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return Object.assign({}, DEFAULT_STATE, parsed);
+    function saveDB() {
+      localStorage.setItem('bizconnect_v12_db', JSON.stringify(db));
+      if (currentUser) {
+        currentUser = db.users.find(u => u.id === currentUser.id) || null;
+        localStorage.setItem('bizconnect_v12_user', JSON.stringify(currentUser));
+      }
+    }
+
+    // Contact Number Picker API
+    async function pickContact(targetInputId) {
+      if ('contacts' in navigator && 'ContactsManager' in window) {
+        try {
+          const contacts = await navigator.contacts.select(['tel'], { multiple: false });
+          if (contacts.length && contacts[0].tel && contacts[0].tel.length) {
+            document.getElementById(targetInputId).value = contacts[0].tel[0].replace(/[^0-9+]/g, '');
+          }
+        } catch (err) {
+          alert('कॉन्टैक्ट चुनने में असमर्थ या अनुमति रद्द की गई।');
         }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    }
-
-    function saveState() {
-      localStorage.setItem('bizconnect_v12_state', JSON.stringify(state));
-    }
-
-    function getCurrentUser() {
-      return state.users.find(u => u.id === state.currentUserId) || null;
-    }
-
-    /* PWA Install & SW */
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById('installPwaBtn');
-      if (btn) btn.classList.remove('hidden');
-    });
-    async function installPWA() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById('installPwaBtn').classList.add('hidden');
-    }
-
-    /* Auth */
-    function switchAuthMode(mode) {
-      authMode = mode;
-      const signupBox = document.getElementById('signupFields');
-      const loginBtn = document.getElementById('tabLoginBtn');
-      const signupBtn = document.getElementById('tabSignupBtn');
-      if (mode === 'signup') {
-        signupBox.classList.remove('hidden');
-        signupBtn.className = 'btn-gold';
-        loginBtn.className = 'btn-outline';
       } else {
-        signupBox.classList.add('hidden');
-        loginBtn.className = 'btn-gold';
-        signupBtn.className = 'btn-outline';
+        alert('आपका ब्राउज़र सीधे Contact Picker को सपोर्ट नहीं करता (यह Android Chrome पर काम करता है)। कृपया नंबर टाइप करें।');
       }
     }
 
-    function handleAuthSubmit() {
-      const email = document.getElementById('authEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('authPass').value.trim();
-      if (!email || !pass) {
-        alert('Please enter email and password.');
-        return;
-      }
-      if (authMode === 'login') {
-        const user = state.users.find(u => u.email.toLowerCase() === email && u.pass === pass);
-        if (!user) {
-          alert('Invalid credentials. Try Demo Login or Create Account.');
-          return;
-        }
-        if (user.blocked) {
-          alert('This account has been suspended by Admin.');
-          return;
-        }
-        state.currentUserId = user.id;
-        saveState();
-        initApp();
-      } else {
-        const name = document.getElementById('authName').value.trim();
-        const headline = document.getElementById('authHeadline').value.trim() || 'Business Member';
-        const sector = document.getElementById('authSector').value;
-        const phone = document.getElementById('authPhone').value.trim();
-        if (!name) {
-          alert('Please enter your name or business name.');
-          return;
-        }
-        if (state.users.some(u => u.email.toLowerCase() === email)) {
-          alert('Email already registered. Please login.');
-          return;
-        }
-        const newUser = {
-          id: 'u' + Date.now(),
-          name,
-          email,
-          pass,
-          headline,
-          sector,
-          phone,
-          social: '',
-          verified: false,
-          blocked: false,
-          photo: '',
-          bio: `${name} is a professional in the ${sector} sector on BizConnect.`
-        };
-        state.users.push(newUser);
-        state.currentUserId = newUser.id;
-        saveState();
-        initApp();
-      }
+    // Auth Logic
+    function toggleAuthMode(isSignup) {
+      document.getElementById('loginForm').classList.toggle('hidden', isSignup);
+      document.getElementById('signupForm').classList.toggle('hidden', !isSignup);
     }
 
-    function demoLogin(type) {
-      const id = type === 'founder' ? 'u1' : 'u2';
-      const user = state.users.find(u => u.id === id) || state.users[0];
-      if (!user) return;
-      state.currentUserId = user.id;
-      saveState();
+    function handleSignup() {
+      const name = document.getElementById('regName').value.trim();
+      const sector = document.getElementById('regSector').value;
+      const phone = document.getElementById('regPhone').value.trim();
+      const pass = document.getElementById('regPass').value.trim();
+      if (!name || !phone || !pass) return alert('कृपया सभी आवश्यक जानकारी भरें।');
+
+      const newUser = {
+        id: 'u_' + Date.now(),
+        name,
+        phone,
+        pass,
+        sector,
+        verified: false,
+        avatar: DEFAULT_AVATAR,
+        followers: [],
+        blocked: [],
+        messages: [],
+        socials: { instagram: '', youtube: '', linkedin: '', facebook: '', whatsapp: phone },
+        wiki: { title: name, role: sector + ' Professional', location: 'India', experience: 'Active Member', bio: 'BizConnect पर सत्यापित बिज़नेस प्रोफ़ाइल।' }
+      };
+      db.users.push(newUser);
+      currentUser = newUser;
+      saveDB();
       initApp();
     }
 
-    function logoutUser() {
-      state.currentUserId = null;
-      saveState();
+    function handleLogin() {
+      const phone = document.getElementById('loginPhone').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      const found = db.users.find(u => u.phone === phone && u.pass === pass);
+      if (!found) return alert('गलत नंबर या पासवर्ड! (डेमो के लिए: 919876543210 / 1234)');
+      currentUser = found;
+      saveDB();
+      initApp();
+    }
+
+    function logout() {
+      localStorage.removeItem('bizconnect_v12_user');
+      currentUser = null;
+      closeModal('settingsModal');
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
     }
 
-    /* Contact Picker */
-    async function pickContact(targetInputId) {
-      const input = document.getElementById(targetInputId);
-      if ('contacts' in navigator && 'ContactsManager' in window) {
-        try {
-          const contacts = await navigator.contacts.select(['tel'], { multiple: false });
-          if (contacts && contacts.length && contacts[0].tel && contacts[0].tel.length) {
-            input.value = contacts[0].tel[0];
-            return;
-          }
-        } catch (err) {}
-      }
-      const manual = prompt('Enter contact phone number:');
-      if (manual) input.value = manual.trim();
-    }
-
-    /* Navigation */
-    function switchTab(tab) {
-      ['home', 'video', 'sectors', 'profile'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
-      });
-      renderAll();
-    }
-
-    function toggleProposalFields() {
-      const isProp = document.getElementById('postType').value === 'proposal';
-      document.getElementById('proposalFields').classList.toggle('hidden', !isProp);
-    }
-
-    /* Posts & Proposals */
-    function createPost() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const type = document.getElementById('postType').value;
-      const content = document.getElementById('postContent').value.trim();
-      const sector = document.getElementById('postSector').value;
-      const budget = document.getElementById('proposalBudget').value.trim();
-      const contact = document.getElementById('proposalContact').value.trim();
-      if (!content) {
-        alert('Please write your post or work proposal.');
-        return;
-      }
-      state.posts.unshift({
-        id: 'p' + Date.now(),
-        userId: user.id,
-        type,
-        sector,
-        content,
-        budget: type === 'proposal' ? budget : '',
-        contact: type === 'proposal' ? (contact || user.phone) : '',
-        boosted: false,
-        applicants: [],
-        reports: 0,
-        createdAt: Date.now()
-      });
-      document.getElementById('postContent').value = '';
-      document.getElementById('proposalBudget').value = '';
-      document.getElementById('proposalContact').value = '';
-      saveState();
-      renderFeed();
-    }
-
-    function toggleBoost(postId) {
-      const post = state.posts.find(p => p.id === postId);
-      if (!post) return;
-      post.boosted = !post.boosted;
-      saveState();
-      renderFeed();
-    }
-
-    function applyProposal(postId) {
-      const user = getCurrentUser();
-      const post = state.posts.find(p => p.id === postId);
-      if (!user || !post) return;
-      if (!post.applicants.includes(user.id)) {
-        post.applicants.push(user.id);
-        saveState();
-        renderFeed();
-        alert('Application sent! You can also message the poster directly.');
-      }
-    }
-
-    function reportPost(postId) {
-      const post = state.posts.find(p => p.id === postId);
-      if (!post) return;
-      post.reports = (post.reports || 0) + 1;
-      saveState();
-      alert('Post reported for review.');
-    }
-
-    function deletePost(postId) {
-      state.posts = state.posts.filter(p => p.id !== postId);
-      saveState();
-      renderFeed();
-    }
-
-    function renderFeed() {
-      const me = getCurrentUser();
-      const query = document.getElementById('globalSearch').value.trim().toLowerCase();
-      const container = document.getElementById('feedContainer');
-      const sorted = [...state.posts].sort((a, b) => (b.boosted - a.boosted) || (b.createdAt - a.createdAt));
-
-      const filtered = sorted.filter(p => {
-        const author = state.users.find(u => u.id === p.userId);
-        if (!author || author.blocked) return false;
-        if (!query) return true;
-        return (
-          p.content.toLowerCase().includes(query) ||
-          p.sector.toLowerCase().includes(query) ||
-          author.name.toLowerCase().includes(query)
-        );
-      });
-
-      if (!filtered.length) {
-        container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No matching posts found.</div>';
-        return;
-      }
-
-      container.innerHTML = filtered.map(p => {
-        const author = state.users.find(u => u.id === p.userId);
-        const applied = me && p.applicants.includes(me.id);
-        const isOwner = me && p.userId === me.id;
-        return `
-          <div class="card" style="${p.boosted ? 'border-color:var(--gold);' : ''}">
-            <div class="between" style="margin-bottom:8px;">
-              <div class="row" style="cursor:pointer;" onclick="openUserModal('${author.id}')">
-                ${renderAvatarHTML(author)}
-                <div>
-                  <div class="row">
-                    <strong style="font-size:14px;">${escapeHTML(author.name)}</strong>
-                    ${author.verified ? '<span class="verified">✔</span>' : ''}
-                  </div>
-                  <div style="font-size:11px; color:var(--muted);">${escapeHTML(author.headline)}</div>
-                </div>
-              </div>
-              <div class="row">
-                ${p.boosted ? '<span class="badge">🚀 Boosted</span>' : ''}
-                <span class="badge badge-blue">${escapeHTML(p.sector)}</span>
-              </div>
-            </div>
-
-            ${p.type === 'proposal' ? '<div style="margin-bottom:6px;"><span class="badge">💼 WORK PROPOSAL</span></div>' : ''}
-            <p style="font-size:14px; line-height:1.5; margin-bottom:8px;">${escapeHTML(p.content)}</p>
-
-            ${p.type === 'proposal' ? `
-              <div style="background:var(--bg); padding:8px 10px; border-radius:10px; font-size:12px; margin-bottom:10px; border:1px solid var(--border);">
-                ${p.budget ? `<div><strong>Budget:</strong> ${escapeHTML(p.budget)}</div>` : ''}
-                ${p.contact ? `<div><strong>Contact:</strong> <a href="tel:${escapeHTML(p.contact)}" style="color:var(--gold-light);">${escapeHTML(p.contact)}</a></div>` : ''}
-                <div><strong>Applicants:</strong> ${p.applicants.length}</div>
-              </div>
-            ` : ''}
-
-            <div class="between" style="flex-wrap:wrap; gap:6px; border-top:1px solid var(--border); padding-top:8px;">
-              <div class="row">
-                ${p.type === 'proposal' && !isOwner ? `
-                  <button type="button" class="${applied ? 'btn-outline' : 'btn-gold'} btn-sm" onclick="applyProposal('${p.id}')">
-                    ${applied ? 'Applied ✔' : 'Apply Now'}
-                  </button>
-                ` : ''}
-                <button type="button" class="btn-outline btn-sm" onclick="toggleBoost('${p.id}')">
-                  ${p.boosted ? 'Unboost' : '🚀 Boost'}
-                </button>
-                ${!isOwner ? `<button type="button" class="btn-outline btn-sm" onclick="openChat('${author.id}')">💬 Chat</button>` : ''}
-              </div>
-              <div class="row">
-                <button type="button" class="btn-outline btn-sm" onclick="reportPost('${p.id}')">Report</button>
-                ${isOwner ? `<button type="button" class="btn-danger" onclick="deletePost('${p.id}')">🗑️</button>` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    /* Video Upload (Cloudinary + Local Fallback) */
-    async function uploadVideo() {
-      const me = getCurrentUser();
-      const title = document.getElementById('videoTitle').value.trim();
-      const fileInput = document.getElementById('videoFile');
-      const statusEl = document.getElementById('videoUploadStatus');
-      const file = fileInput.files[0];
-      if (!me || !file) {
-        alert('Please select a video file first.');
-        return;
-      }
-
-      statusEl.textContent = 'Uploading to Cloudinary...';
-      let videoUrl = '';
-      try {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('upload_preset', CLOUDINARY_PRESET);
-        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/video/upload`, {
-          method: 'POST',
-          body: formData
-        });
-        const data = await res.json();
-        if (data.secure_url) {
-          videoUrl = data.secure_url;
-          statusEl.textContent = 'Uploaded to Cloudinary ✔';
-        }
-      } catch (err) {}
-
-      if (!videoUrl) {
-        videoUrl = URL.createObjectURL(file);
-        statusEl.textContent = 'Loaded via Local Session Fallback ✔';
-      }
-
-      state.videos.unshift({
-        id: 'v' + Date.now(),
-        userId: me.id,
-        title: title || file.name,
-        url: videoUrl,
-        createdAt: Date.now()
-      });
-      document.getElementById('videoTitle').value = '';
-      fileInput.value = '';
-      saveState();
-      renderVideos();
-    }
-
-    function deleteVideo(videoId) {
-      state.videos = state.videos.filter(v => v.id !== videoId);
-      saveState();
-      renderVideos();
-    }
-
-    function renderVideos() {
-      const me = getCurrentUser();
-      const query = document.getElementById('globalSearch').value.trim().toLowerCase();
-      const container = document.getElementById('videoContainer');
-      const filtered = state.videos.filter(v => {
-        const author = state.users.find(u => u.id === v.userId);
-        if (!author || author.blocked) return false;
-        if (!query) return true;
-        return v.title.toLowerCase().includes(query) || author.name.toLowerCase().includes(query);
-      });
-
-      if (!filtered.length) {
-        container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No business videos uploaded yet.</div>';
-        return;
-      }
-
-      container.innerHTML = filtered.map(v => {
-        const author = state.users.find(u => u.id === v.userId);
-        const isOwner = me && v.userId === me.id;
-        return `
-          <div class="card">
-            <div class="between">
-              <div class="row" style="cursor:pointer;" onclick="openUserModal('${author.id}')">
-                ${renderAvatarHTML(author)}
-                <div>
-                  <strong style="font-size:14px;">${escapeHTML(author.name)}</strong>
-                  <div style="font-size:12px; color:var(--muted);">${escapeHTML(v.title)}</div>
-                </div>
-              </div>
-              ${isOwner ? `<button type="button" class="btn-danger" onclick="deleteVideo('${v.id}')">🗑️</button>` : ''}
-            </div>
-            <video src="${v.url}" controls playsinline></video>
-          </div>
-        `;
-      }).join('');
-    }
-
-    /* Sectors & Directory */
-    function selectSector(sec) {
-      selectedSectorFilter = selectedSectorFilter === sec ? '' : sec;
-      renderSectors();
-    }
-
-    function clearSectorFilter() {
-      selectedSectorFilter = '';
-      renderSectors();
-    }
-
-    function renderSectors() {
-      const grid = document.getElementById('sectorGrid');
-      grid.innerHTML = SECTORS.map(sec => {
-        const count = state.users.filter(u => !u.blocked && u.sector === sec).length;
-        const active = selectedSectorFilter === sec ? 'selected' : '';
-        return `
-          <button type="button" class="sector-item ${active}" onclick="selectSector('${sec}')">
-            <div style="font-size:13px; font-weight:700; margin-bottom:4px;">${escapeHTML(sec)}</div>
-            <div style="font-size:11px; color:var(--muted);">${count} Members</div>
-          </button>
-        `;
-      }).join('');
-
-      const query = document.getElementById('globalSearch').value.trim().toLowerCase();
-      const dir = document.getElementById('directoryContainer');
-      const members = state.users.filter(u => {
-        if (u.blocked) return false;
-        if (selectedSectorFilter && u.sector !== selectedSectorFilter) return false;
-        if (!query) return true;
-        return (
-          u.name.toLowerCase().includes(query) ||
-          u.headline.toLowerCase().includes(query) ||
-          u.sector.toLowerCase().includes(query)
-        );
-      });
-
-      dir.innerHTML = members.map(u => `
-        <div class="card between" style="cursor:pointer;" onclick="openUserModal('${u.id}')">
-          <div class="row">
-            ${renderAvatarHTML(u)}
-            <div>
-              <div class="row">
-                <strong style="font-size:14px;">${escapeHTML(u.name)}</strong>
-                ${u.verified ? '<span class="verified">✔</span>' : ''}
-              </div>
-              <div style="font-size:12px; color:var(--muted);">${escapeHTML(u.headline)}</div>
-              <span class="badge" style="margin-top:4px; display:inline-block;">${escapeHTML(u.sector)}</span>
-            </div>
-          </div>
-          <button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation(); openChat('${u.id}')">Chat</button>
-        </div>
-      `).join('');
-    }
-
-    /* Profile & Visiting Card */
-    function renderProfile() {
-      const me = getCurrentUser();
-      if (!me) return;
-      document.getElementById('profileName').textContent = me.name;
-      document.getElementById('profileHeadline').textContent = me.headline;
-      document.getElementById('profileSectorBadge').textContent = me.sector;
-      document.getElementById('profileVerifiedBadge').classList.toggle('hidden', !me.verified);
-      document.getElementById('profileBio').textContent = me.bio || 'No biography added yet.';
-
-      const av = document.getElementById('profileAvatar');
-      if (me.photo) {
-        av.innerHTML = `<img src="${me.photo}" alt="Profile" />`;
-      } else {
-        av.textContent = me.name.slice(0, 2).toUpperCase();
-      }
-
-      document.getElementById('vcName').textContent = me.name + (me.verified ? ' ✔' : '');
-      document.getElementById('vcHeadline').textContent = `${me.headline} • ${me.sector}`;
-      document.getElementById('vcPhone').textContent = me.phone || 'Not set';
-      document.getElementById('vcEmail').textContent = me.email;
-      document.getElementById('vcSocial').textContent = me.social || 'No social link';
-    }
-
-    function updateProfilePhoto(event) {
-      const me = getCurrentUser();
-      const file = event.target.files[0];
-      if (!me || !file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        me.photo = reader.result;
-        saveState();
-        renderProfile();
-        renderFeed();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function openEditProfile() {
-      const me = getCurrentUser();
-      if (!me) return;
-      openModal(`
-        <h3 style="margin-bottom:12px;">Edit Profile &amp; Wikipedia Bio</h3>
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <input type="text" id="editName" value="${escapeHTML(me.name)}" placeholder="Full Name" />
-          <input type="text" id="editHeadline" value="${escapeHTML(me.headline)}" placeholder="Headline" />
-          <div class="row">
-            <input type="tel" id="editPhone" value="${escapeHTML(me.phone || '')}" placeholder="Phone Number" />
-            <button type="button" class="btn-outline btn-sm" onclick="pickContact('editPhone')">📇</button>
-          </div>
-          <input type="text" id="editSocial" value="${escapeHTML(me.social || '')}" placeholder="Social Link (LinkedIn / Instagram / Website)" />
-          <textarea id="editBio" rows="4" placeholder="Write your Wikipedia-style biography...">${escapeHTML(me.bio || '')}</textarea>
-          <div class="row" style="justify-content:flex-end;">
-            <button type="button" class="btn-outline btn-sm" onclick="closeModal()">Cancel</button>
-            <button type="button" class="btn-gold btn-sm" onclick="saveProfileEdits()">Save Changes</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function saveProfileEdits() {
-      const me = getCurrentUser();
-      if (!me) return;
-      me.name = document.getElementById('editName').value.trim() || me.name;
-      me.headline = document.getElementById('editHeadline').value.trim() || me.headline;
-      me.phone = document.getElementById('editPhone').value.trim();
-      me.social = document.getElementById('editSocial').value.trim();
-      me.bio = document.getElementById('editBio').value.trim();
-      saveState();
-      closeModal();
-      renderAll();
-    }
-
-    async function shareVisitingCard() {
-      const me = getCurrentUser();
-      if (!me) return;
-      const text = `BizConnect Digital Visiting Card
-Name: ${me.name}
-Role: ${me.headline}
-Sector: ${me.sector}
-Phone: ${me.phone || 'N/A'}
-Email: ${me.email}
-Social: ${me.social || 'N/A'}`;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: `${me.name} - BizConnect Card`, text });
-          return;
-        } catch (e) {}
-      }
-      navigator.clipboard?.writeText(text);
-      alert('Digital Visiting Card copied to clipboard!');
-    }
-
-    /* User Interaction & 2-Way Chat DM */
-    function openUserModal(userId) {
-      const me = getCurrentUser();
-      const target = state.users.find(u => u.id === userId);
-      if (!target) return;
-      const isMe = me && me.id === target.id;
-      openModal(`
-        <div class="row" style="margin-bottom:12px;">
-          ${renderAvatarHTML(target)}
-          <div>
-            <div class="row">
-              <strong>${escapeHTML(target.name)}</strong>
-              ${target.verified ? '<span class="verified">✔</span>' : ''}
-            </div>
-            <div style="font-size:12px; color:var(--muted);">${escapeHTML(target.headline)}</div>
-            <span class="badge">${escapeHTML(target.sector)}</span>
-          </div>
-        </div>
-        <p style="font-size:13px; color:#cbd5e1; margin-bottom:12px; line-height:1.5;">${escapeHTML(target.bio || '')}</p>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">
-          <div>📞 ${escapeHTML(target.phone || 'Not shared')}</div>
-          <div>🌐 ${escapeHTML(target.social || 'Not shared')}</div>
-        </div>
-        ${!isMe ? `
-          <div class="row" style="flex-wrap:wrap;">
-            <button type="button" class="btn-gold btn-sm" style="flex:1;" onclick="openChat('${target.id}')">💬 Direct Message</button>
-            <button type="button" class="btn-danger" onclick="blockUser('${target.id}')">Block User</button>
-          </div>
-        ` : ''}
-        <div style="margin-top:10px; text-align:right;">
-          <button type="button" class="btn-outline btn-sm" onclick="closeModal()">Close</button>
-        </div>
-      `);
-    }
-
-    function blockUser(userId) {
-      const target = state.users.find(u => u.id === userId);
-      if (!target) return;
-      target.blocked = true;
-      saveState();
-      closeModal();
-      renderAll();
-      alert(`${target.name} has been blocked.`);
-    }
-
-    function getChatKey(id1, id2) {
-      return [id1, id2].sort().join('_');
-    }
-
-    function openChat(targetUserId) {
-      const me = getCurrentUser();
-      const target = state.users.find(u => u.id === targetUserId);
-      if (!me || !target) return;
-      activeChatUserId = target.id;
-      const key = getChatKey(me.id, target.id);
-      const msgs = state.chats[key] || [];
-      openModal(`
-        <div class="between" style="margin-bottom:8px;">
-          <strong>💬 Chat with ${escapeHTML(target.name)}</strong>
-          <button type="button" class="btn-outline btn-sm" onclick="closeModal()">✕</button>
-        </div>
-        <div class="chat-box" id="chatMessagesBox">
-          ${msgs.length ? msgs.map(m => `
-            <div class="msg ${m.senderId === me.id ? 'me' : 'them'}">${escapeHTML(m.text)}</div>
-          `).join('') : '<div style="color:var(--muted); font-size:12px; text-align:center; margin-top:80px;">Start a business conversation...</div>'}
-        </div>
-        <div class="row">
-          <input type="text" id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
-          <button type="button" class="btn-gold btn-sm" onclick="sendChatMessage()">Send</button>
-        </div>
-      `);
-      const box = document.getElementById('chatMessagesBox');
-      if (box) box.scrollTop = box.scrollHeight;
-    }
-
-    function sendChatMessage() {
-      const me = getCurrentUser();
-      const input = document.getElementById('chatInput');
-      if (!me || !activeChatUserId || !input) return;
-      const text = input.value.trim();
-      if (!text) return;
-      const key = getChatKey(me.id, activeChatUserId);
-      if (!state.chats[key]) state.chats[key] = [];
-      state.chats[key].push({ senderId: me.id, text, ts: Date.now() });
-      saveState();
-      openChat(activeChatUserId);
-    }
-
-    function openChatList() {
-      const me = getCurrentUser();
-      if (!me) return;
-      const others = state.users.filter(u => u.id !== me.id && !u.blocked);
-      openModal(`
-        <div class="between" style="margin-bottom:10px;">
-          <strong>Direct Messages</strong>
-          <button type="button" class="btn-outline btn-sm" onclick="closeModal()">✕</button>
-        </div>
-        ${others.map(u => `
-          <div class="card between" style="padding:10px; cursor:pointer;" onclick="openChat('${u.id}')">
-            <div class="row">${renderAvatarHTML(u)}<strong>${escapeHTML(u.name)}</strong></div>
-            <span class="btn-outline btn-sm">Open</span>
-          </div>
-        `).join('')}
-      `);
-    }
-
-    /* Owner-Only Admin Panel (5-Tap on EC Logo + PIN 1234) */
-    function handleAdminTap() {
-      tapCount++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
-      if (tapCount >= 5) {
-        tapCount = 0;
-        const entered = prompt('Enter Owner Admin PIN:');
-        if (entered === state.adminPin) {
-          openAdminPanel();
-        } else if (entered !== null) {
-          alert('Incorrect PIN.');
-        }
-      }
-    }
-
-    function openAdminPanel() {
-      openModal(`
-        <div class="between" style="margin-bottom:12px;">
-          <h3 style="color:var(--gold-light);">🛡️ Owner Admin Panel</h3>
-          <button type="button" class="btn-outline btn-sm" onclick="closeModal()">✕</button>
-        </div>
-
-        <div class="card" style="padding:12px;">
-          <strong style="font-size:13px; display:block; margin-bottom:6px;">Change Admin PIN</strong>
-          <div class="row">
-            <input type="password" id="newAdminPin" placeholder="New 4-digit PIN" maxlength="8" />
-            <button type="button" class="btn-gold btn-sm" onclick="changeAdminPin()">Update</button>
-          </div>
-        </div>
-
-        <div class="card" style="padding:12px;">
-          <strong style="font-size:13px; display:block; margin-bottom:8px;">Manage Users (Verify / Delete)</strong>
-          ${state.users.map(u => `
-            <div class="between" style="padding:8px 0; border-bottom:1px solid var(--border);">
-              <div>
-                <div style="font-size:13px; font-weight:600;">${escapeHTML(u.name)} ${u.verified ? '✔' : ''}</div>
-                <div style="font-size:11px; color:var(--muted);">${escapeHTML(u.email)}</div>
-              </div>
-              <div class="row">
-                <button type="button" class="btn-outline btn-sm" onclick="adminToggleVerify('${u.id}')">
-                  ${u.verified ? 'Unverify' : 'Verify ✔'}
-                </button>
-                <button type="button" class="btn-danger" onclick="adminDeleteUser('${u.id}')">Delete</button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-
-        <button type="button" class="btn-outline btn-sm" style="width:100%;" onclick="openPrivacyModal()">View Privacy Policy</button>
-      `);
-    }
-
-    function changeAdminPin() {
-      const np = document.getElementById('newAdminPin').value.trim();
-      if (np.length < 4) {
-        alert('PIN must be at least 4 characters.');
-        return;
-      }
-      state.adminPin = np;
-      saveState();
-      alert('Admin PIN updated successfully.');
-    }
-
-    function adminToggleVerify(userId) {
-      const u = state.users.find(x => x.id === userId);
-      if (!u) return;
-      u.verified = !u.verified;
-      saveState();
-      openAdminPanel();
-      renderAll();
-    }
-
-    function adminDeleteUser(userId) {
-      if (state.users.length <= 1) {
-        alert('Cannot delete the last user.');
-        return;
-      }
-      state.users = state.users.filter(u => u.id !== userId);
-      state.posts = state.posts.filter(p => p.userId !== userId);
-      if (state.currentUserId === userId) {
-        state.currentUserId = state.users[0].id;
-      }
-      saveState();
-      openAdminPanel();
-      renderAll();
-    }
-
-    function openPrivacyModal() {
-      openModal(`
-        <div class="between" style="margin-bottom:10px;">
-          <h3>Privacy Policy</h3>
-          <button type="button" class="btn-outline btn-sm" onclick="closeModal()">✕</button>
-        </div>
-        <p style="font-size:13px; color:#cbd5e1; line-height:1.6;">
-          BizConnect v12-FuturePro stores your profile, posts, proposals, and direct messages locally on your device and uses Cloudinary solely for user-initiated business video uploads. Contact numbers are only accessed when you explicitly tap the Contact Picker button. You can edit or delete your content at any time.
-        </p>
-      `);
-    }
-
-    /* Helpers */
-    function renderAvatarHTML(user) {
-      if (user && user.photo) {
-        return `<div class="avatar"><img src="${user.photo}" alt="" /></div>`;
-      }
-      const initials = user && user.name ? user.name.slice(0, 2).toUpperCase() : 'EC';
-      return `<div class="avatar">${initials}</div>`;
-    }
-
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function openModal(html) {
-      document.getElementById('modalContent').innerHTML = html;
-      document.getElementById('modalBackdrop').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      document.getElementById('modalBackdrop').classList.add('hidden');
-    }
-
-    function closeModalOnBackdrop(e) {
-      if (e.target.id === 'modalBackdrop') closeModal();
-    }
-
-    function renderAll() {
-      renderFeed();
-      renderVideos();
-      renderSectors();
-      renderProfile();
-    }
-
     function initApp() {
-      const me = getCurrentUser();
-      if (!me) {
-        document.getElementById('authScreen').classList.remove('hidden');
-        document.getElementById('appShell').classList.add('hidden');
-        return;
-      }
+      if (!currentUser) return;
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       renderAll();
     }
 
-    initApp();
+    // Navigation Tabs
+    function switchTab(tabName, el) {
+      ['home', 'video', 'sectors', 'profile'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+      });
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+      el.classList.add('active');
+      renderAll();
+    }
+
+    // 5-Tap Secret Owner Admin Panel Trigger
+    let tapCount = 0;
+    let tapTimer = null;
+    function handleLogoTap() {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        const enteredPin = prompt('🔐 Owner Admin PIN दर्ज करें:');
+        if (enteredPin === db.adminPin) {
+          renderAdminPanel();
+          openModal('adminModal');
+        } else if (enteredPin !== null) {
+          alert('❌ गलत PIN!');
+        }
+      }
+    }
+
+    function changeAdminPin() {
+      const np = document.getElementById('newAdminPin').value.trim();
+      if (np.length < 4) return alert('कम से कम 4 अंकों का PIN दर्ज करें।');
+      db.adminPin = np;
+      saveDB();
+      document.getElementById('newAdminPin').value = '';
+      alert('✅ Admin PIN सफलतापूर्वक बदल दिया गया है!');
+    }
+
+    // Home Feed & Posts
+    function createPost() {
+      const type = document.getElementById('postType').value;
+      const text = document.getElementById('postText').value.trim();
+      const whatsapp = document.getElementById('postWhatsapp').value.trim() || currentUser.phone;
+      if (!text) return alert('कृपया पोस्ट या प्रस्ताव लिखें।');
+
+      db.posts.unshift({
+        id: 'p_' + Date.now(),
+        userId: currentUser.id,
+        type,
+        text,
+        whatsapp,
+        likes: [],
+        boosted: false,
+        comments: [],
+        createdAt: 'अभी'
+      });
+      document.getElementById('postText').value = '';
+      saveDB();
+      renderHome();
+    }
+
+    function toggleLikePost(postId) {
+      const post = db.posts.find(p => p.id === postId);
+      if (!post) return;
+      const idx = post.likes.indexOf(currentUser.id);
+      if (idx > -1) post.likes.splice(idx, 1);
+      else post.likes.push(currentUser.id);
+      saveDB();
+      renderHome();
+    }
+
+    function toggleBoostPost(postId) {
+      const post = db.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.boosted = !post.boosted;
+      saveDB();
+      renderHome();
+    }
+
+    function addComment(postId) {
+      const commentText = prompt('अपना कमेंट लिखें:');
+      if (!commentText || !commentText.trim()) return;
+      const post = db.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.comments.push({ user: currentUser.name, text: commentText.trim() });
+      saveDB();
+      renderHome();
+    }
+
+    function deletePost(postId) {
+      if (!confirm('क्या आप वाकई यह पोस्ट डिलीट करना चाहते हैं?')) return;
+      db.posts = db.posts.filter(p => p.id !== postId);
+      saveDB();
+      renderAll();
+    }
+
+    function shareWhatsApp(text) {
+      const url = 'https://wa.me/?text=' + encodeURIComponent(text + '\n\n— Shared via BizConnect v12-FuturePro');
+      window.open(url, '_blank');
+    }
+
+    function chatWhatsApp(phone, title) {
+      const cleanPhone = phone.replace(/[^0-9]/g, '');
+      const msg = `नमस्ते! मैंने BizConnect पर आपका काम का प्रस्ताव देखा: "${title}"`;
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function renderHome() {
+      const q = document.getElementById('globalSearch').value.toLowerCase();
+      const feed = document.getElementById('homeFeed');
+      const blocked = currentUser.blocked || [];
+
+      let visiblePosts = db.posts.filter(p => !blocked.includes(p.userId));
+      if (q) {
+        visiblePosts = visiblePosts.filter(p => {
+          const author = db.users.find(u => u.id === p.userId);
+          return p.text.toLowerCase().includes(q) || (author && author.name.toLowerCase().includes(q));
+        });
+      }
+      // Boosted posts first
+      visiblePosts.sort((a, b) => (b.boosted ? 1 : 0) - (a.boosted ? 1 : 0));
+
+      feed.innerHTML = visiblePosts.map(p => {
+        const author = db.users.find(u => u.id === p.userId) || { name: 'Unknown User', avatar: DEFAULT_AVATAR, verified: false, sector: '' };
+        const isLiked = p.likes.includes(currentUser.id);
+        const canDelete = p.userId === currentUser.id;
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div class="user-info">
+                <img src="${author.avatar}" class="avatar" />
+                <div>
+                  <div style="font-weight:700; font-size:14px;">
+                    ${author.name} ${author.verified ? '<span class="badge-verified">✔️</span>' : ''}
+                  </div>
+                  <div style="font-size:11px; color:var(--muted);">${author.sector} • ${p.createdAt}</div>
+                </div>
+              </div>
+              ${p.boosted ? '<span class="badge-boost">🚀 Boosted</span>' : ''}
+            </div>
+            ${p.type === 'proposal' ? '<span class="tag-proposal">💼 Work Proposal (काम का प्रस्ताव)</span>' : ''}
+            <p style="font-size:14px; line-height:1.5; white-space:pre-line;">${p.text}</p>
+            
+            ${p.type === 'proposal' && p.whatsapp ? `
+              <div style="margin-top:10px;">
+                <button class="btn btn-whatsapp btn-sm" style="width:100%;" onclick="chatWhatsApp('${p.whatsapp}', '${p.text.substring(0, 40).replace(/'/g, '')}')">
+                  💬 Direct WhatsApp Chat पर बात करें
+                </button>
+              </div>
+            ` : ''}
+
+            <div class="action-bar">
+              <button class="action-chip ${isLiked ? 'liked' : ''}" onclick="toggleLikePost('${p.id}')">❤️ Like (${p.likes.length})</button>
+              <button class="action-chip" onclick="addComment('${p.id}')">💬 Comment (${p.comments.length})</button>
+              <button class="action-chip ${p.boosted ? 'boosted' : ''}" onclick="toggleBoostPost('${p.id}')">🚀 Boost</button>
+              <button class="action-chip" onclick="shareWhatsApp('${p.text.replace(/'/g, '')}')">📤 Share</button>
+              ${canDelete ? `<button class="action-chip" style="color:var(--danger);" onclick="deletePost('${p.id}')">🗑️ Delete</button>` : ''}
+            </div>
+
+            ${p.comments.length ? `
+              <div class="comment-list">
+                ${p.comments.map(c => `<div class="comment-item"><strong>${c.user}:</strong> ${c.text}</div>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('') || '<p style="text-align:center; color:var(--muted);">कोई पोस्ट नहीं मिली।</p>';
+    }
+
+    // Video Feed & Cloudinary Upload
+    async function uploadVideoCloudinary() {
+      const title = document.getElementById('videoTitle').value.trim();
+      const fileInput = document.getElementById('videoFile');
+      const statusEl = document.getElementById('uploadStatus');
+      const btn = document.getElementById('uploadVideoBtn');
+
+      if (!fileInput.files.length) return alert('कृपया अपलोड करने के लिए एक वीडियो फ़ाइल चुनें।');
+
+      const file = fileInput.files[0];
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', 'bizconnect');
+
+      btn.disabled = true;
+      statusEl.textContent = '⏳ Cloudinary (qhhfzxmh) पर वीडियो अपलोड हो रहा है...';
+
+      try {
+        const res = await fetch('https://api.cloudinary.com/v1_1/qhhfzxmh/video/upload', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (data.secure_url) {
+          db.videos.unshift({
+            id: 'v_' + Date.now(),
+            userId: currentUser.id,
+            title: title || file.name,
+            url: data.secure_url,
+            likes: [],
+            boosted: false,
+            createdAt: 'अभी'
+          });
+          saveDB();
+          document.getElementById('videoTitle').value = '';
+          fileInput.value = '';
+          statusEl.textContent = '✅ वीडियो सफलतापूर्वक अपलोड हो गया!';
+          renderVideos();
+        } else {
+          throw new Error(data.error ? data.error.message : 'Upload failed');
+        }
+      } catch (err) {
+        statusEl.textContent = '⚠️ Cloudinary अपलोड त्रुटि: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function toggleLikeVideo(vidId) {
+      const v = db.videos.find(x => x.id === vidId);
+      if (!v) return;
+      const idx = v.likes.indexOf(currentUser.id);
+      if (idx > -1) v.likes.splice(idx, 1);
+      else v.likes.push(currentUser.id);
+      saveDB();
+      renderVideos();
+    }
+
+    function toggleBoostVideo(vidId) {
+      const v = db.videos.find(x => x.id === vidId);
+      if (!v) return;
+      v.boosted = !v.boosted;
+      saveDB();
+      renderVideos();
+    }
+
+    function deleteVideo(vidId) {
+      if (!confirm('वीडियो डिलीट करें?')) return;
+      db.videos = db.videos.filter(v => v.id !== vidId);
+      saveDB();
+      renderVideos();
+    }
+
+    function renderVideos() {
+      const q = document.getElementById('globalSearch').value.toLowerCase();
+      const feed = document.getElementById('videoFeed');
+      let list = db.videos.filter(v => !(currentUser.blocked || []).includes(v.userId));
+      if (q) list = list.filter(v => v.title.toLowerCase().includes(q));
+      list.sort((a, b) => (b.boosted ? 1 : 0) - (a.boosted ? 1 : 0));
+
+      feed.innerHTML = list.map(v => {
+        const author = db.users.find(u => u.id === v.userId) || { name: 'BizConnect User', avatar: DEFAULT_AVATAR, verified: false };
+        const isLiked = v.likes.includes(currentUser.id);
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div class="user-info">
+                <img src="${author.avatar}" class="avatar" />
+                <div>
+                  <div style="font-weight:700; font-size:14px;">${author.name} ${author.verified ? '✔️' : ''}</div>
+                  <div style="font-size:11px; color:var(--muted);">${v.createdAt}</div>
+                </div>
+              </div>
+              ${v.boosted ? '<span class="badge-boost">🚀 Boosted</span>' : ''}
+            </div>
+            <p style="font-weight:600; font-size:14px;">${v.title}</p>
+            <video src="${v.url}" controls playsinline></video>
+            <div class="action-bar">
+              <button class="action-chip ${isLiked ? 'liked' : ''}" onclick="toggleLikeVideo('${v.id}')">❤️ Like (${v.likes.length})</button>
+              <button class="action-chip ${v.boosted ? 'boosted' : ''}" onclick="toggleBoostVideo('${v.id}')">🚀 Boost</button>
+              <button class="action-chip" onclick="shareWhatsApp('देखें बिज़नेस वीडियो: ${v.title} - ${v.url}')">📤 Share</button>
+              ${v.userId === currentUser.id ? `<button class="action-chip" style="color:var(--danger);" onclick="deleteVideo('${v.id}')">🗑️ Delete</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || '<p style="text-align:center; color:var(--muted);">कोई वीडियो उपलब्ध नहीं है।</p>';
+    }
+
+    // Sectors & Directory
+    function renderSectors() {
+      const q = document.getElementById('globalSearch').value.toLowerCase();
+      const filter = document.getElementById('sectorFilter').value;
+      const listEl = document.getElementById('directoryList');
+
+      let users = db.users.filter(u => u.id !== currentUser.id && !(currentUser.blocked || []).includes(u.id));
+      if (filter !== 'ALL') users = users.filter(u => u.sector === filter);
+      if (q) users = users.filter(u => u.name.toLowerCase().includes(q) || u.sector.toLowerCase().includes(q));
+
+      listEl.innerHTML = users.map(u => {
+        const isFollowing = (currentUser.followers || []).includes(u.id);
+        return `
+          <div class="card" style="cursor:pointer;" onclick="openUserDirectoryModal('${u.id}')">
+            <div class="card-header" style="margin-bottom:0;">
+              <div class="user-info">
+                <img src="${u.avatar}" class="avatar" />
+                <div>
+                  <div style="font-weight:700; font-size:15px;">${u.name} ${u.verified ? '<span class="badge-verified">✔️</span>' : ''}</div>
+                  <div style="font-size:12px; color:var(--gold);">${u.sector}</div>
+                  <div style="font-size:11px; color:var(--muted);">${u.wiki ? u.wiki.location : ''}</div>
+                </div>
+              </div>
+              <span class="btn btn-sm btn-outline">${isFollowing ? 'Following ✓' : 'Connect'}</span>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p style="text-align:center; color:var(--muted);">इस सेक्टर में कोई यूज़र नहीं मिला।</p>';
+    }
+
+    function openUserDirectoryModal(targetId) {
+      const u = db.users.find(x => x.id === targetId);
+      if (!u) return;
+      const isFollowing = (currentUser.followers || []).includes(u.id);
+
+      document.getElementById('userActionContent').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3>${u.name} ${u.verified ? '✔️' : ''}</h3>
+          <button class="btn btn-sm btn-outline" onclick="closeModal('userActionModal')">✕</button>
+        </div>
+        <p style="font-size:13px; color:var(--gold); margin-bottom:8px;">${u.sector}</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">${u.wiki ? u.wiki.bio : ''}</p>
+        
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-sm" onclick="toggleFollow('${u.id}')">${isFollowing ? '✓ Following' : '➕ Follow / Connect'}</button>
+          <button class="btn btn-sm btn-whatsapp" onclick="chatWhatsApp('${u.phone}', 'BizConnect कनेक्शन')">💬 सीधा मैसेज (WhatsApp)</button>
+        </div>
+
+        <div class="card" style="background:#0f172a; margin-bottom:10px;">
+          <h4 style="font-size:13px; margin-bottom:6px;">📩 इन-ऐप मैसेज या वीडियो लिंक भेजें</h4>
+          <input type="text" id="directMsgInput" placeholder="संदेश या वीडियो URL लिखें..." />
+          <button class="btn btn-sm" style="width:100%;" onclick="sendDirectInAppMsg('${u.id}')">भेजें</button>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm btn-outline" style="flex:1; color:var(--danger); border-color:var(--danger);" onclick="blockUser('${u.id}')">🚫 Block करें</button>
+          <button class="btn btn-sm btn-danger" style="flex:1;" onclick="deleteUserFromDir('${u.id}')">🗑️ Delete</button>
+        </div>
+      `;
+      openModal('userActionModal');
+    }
+
+    function toggleFollow(targetId) {
+      currentUser.followers = currentUser.followers || [];
+      const idx = currentUser.followers.indexOf(targetId);
+      if (idx > -1) currentUser.followers.splice(idx, 1);
+      else currentUser.followers.push(targetId);
+      saveDB();
+      openUserDirectoryModal(targetId);
+      renderSectors();
+    }
+
+    function sendDirectInAppMsg(targetId) {
+      const txt = document.getElementById('directMsgInput').value.trim();
+      if (!txt) return;
+      const target = db.users.find(u => u.id === targetId);
+      if (target) {
+        target.messages = target.messages || [];
+        target.messages.push({ from: currentUser.name, text: txt, time: 'अभी' });
+        saveDB();
+        alert('✅ संदेश सफलतापूर्वक भेज दिया गया!');
+        document.getElementById('directMsgInput').value = '';
+      }
+    }
+
+    function blockUser(targetId) {
+      if (!confirm('क्या आप इस यूज़र को Block करना चाहते हैं?')) return;
+      currentUser.blocked = currentUser.blocked || [];
+      if (!currentUser.blocked.includes(targetId)) currentUser.blocked.push(targetId);
+      saveDB();
+      closeModal('userActionModal');
+      renderAll();
+    }
+
+    function deleteUserFromDir(targetId) {
+      if (!confirm('क्या आप इस यूज़र को हटाना चाहते हैं?')) return;
+      db.users = db.users.filter(u => u.id !== targetId);
+      saveDB();
+      closeModal('userActionModal');
+      renderAll();
+    }
+
+    // Profile (Instagram + Wikipedia + Social Media Hub)
+    function renderProfile() {
+      const u = currentUser;
+      const s = u.socials || {};
+      const w = u.wiki || { title: u.name, role: u.sector, location: 'India', experience: '', bio: '' };
+
+      document.getElementById('profileCard').innerHTML = `
+        <div style="text-align:center; margin-bottom:14px;">
+          <img src="${u.avatar}" class="avatar" style="width:84px; height:84px; margin-bottom:8px;" />
+          <div>
+            <label class="btn btn-sm btn-outline" style="cursor:pointer;">
+              📷 प्रोफ़ाइल फ़ोटो बदलें
+              <input type="file" accept="image/*" style="display:none;" onchange="updateAvatar(event)" />
+            </label>
+          </div>
+          <h3 style="margin-top:8px;">${u.name} ${u.verified ? '<span class="badge-verified">✔️</span>' : ''}</h3>
+          <p style="font-size:12px; color:var(--gold);">${u.sector}</p>
+        </div>
+
+        <!-- Social Media Hub Links -->
+        <div class="social-grid" style="justify-content:center; margin-bottom:14px;">
+          ${s.instagram ? `<a href="${s.instagram}" target="_blank" class="social-pill" style="background:#e1306c;">Instagram</a>` : ''}
+          ${s.youtube ? `<a href="${s.youtube}" target="_blank" class="social-pill" style="background:#ff0000;">YouTube</a>` : ''}
+          ${s.linkedin ? `<a href="${s.linkedin}" target="_blank" class="social-pill" style="background:#0077b5;">LinkedIn</a>` : ''}
+          ${s.facebook ? `<a href="${s.facebook}" target="_blank" class="social-pill" style="background:#1877f2;">Facebook</a>` : ''}
+          ${s.whatsapp ? `<a href="https://wa.me/${s.whatsapp.replace(/[^0-9]/g, '')}" target="_blank" class="social-pill" style="background:#16a34a;">WhatsApp</a>` : ''}
+        </div>
+
+        <!-- Wikipedia Style Biography Infobox -->
+        <div class="wiki-box">
+          <div class="wiki-title">📖 Wikipedia Biography & Career Infobox</div>
+          <div class="wiki-row"><span style="color:var(--muted);">नाम / शीर्षक:</span><strong>${w.title}</strong></div>
+          <div class="wiki-row"><span style="color:var(--muted);">पद / भूमिका:</span><span>${w.role}</span></div>
+          <div class="wiki-row"><span style="color:var(--muted);">स्थान:</span><span>${w.location}</span></div>
+          <div class="wiki-row"><span style="color:var(--muted);">करियर अनुभव:</span><span>${w.experience}</span></div>
+          <p style="font-size:13px; margin-top:8px; line-height:1.5; color:var(--text);">${w.bio}</p>
+          <button class="btn btn-whatsapp btn-sm" style="width:100%; margin-top:10px;" onclick="shareWikiWhatsApp()">
+            📤 Wikipedia बायोग्राफी WhatsApp पर शेयर करें
+          </button>
+        </div>
+
+        <!-- Edit Profile & Social Links -->
+        <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+          <h4 style="color:var(--gold); margin-bottom:8px;">✏️ प्रोफ़ाइल, बायोग्राफी और सोशल लिंक एडिट करें</h4>
+          <input type="text" id="editWikiTitle" value="${w.title}" placeholder="Wikipedia शीर्षक / नाम" />
+          <input type="text" id="editWikiRole" value="${w.role}" placeholder="पद / भूमिका" />
+          <input type="text" id="editWikiLoc" value="${w.location}" placeholder="शहर / स्थान" />
+          <input type="text" id="editWikiExp" value="${w.experience}" placeholder="करियर अनुभव" />
+          <textarea id="editWikiBio" rows="2" placeholder="संक्षिप्त करियर परिचय">${w.bio}</textarea>
+
+          <input type="url" id="editIg" value="${s.instagram || ''}" placeholder="Instagram प्रोफ़ाइल लिंक" />
+          <input type="url" id="editYt" value="${s.youtube || ''}" placeholder="YouTube चैनल लिंक" />
+          <input type="url" id="editLi" value="${s.linkedin || ''}" placeholder="LinkedIn प्रोफ़ाइल लिंक" />
+          <input type="url" id="editFb" value="${s.facebook || ''}" placeholder="Facebook लिंक" />
+          <div class="phone-row">
+            <input type="tel" id="editWa" value="${s.whatsapp || ''}" placeholder="WhatsApp नंबर" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="pickContact('editWa')">📇</button>
+          </div>
+          <button class="btn" style="width:100%;" onclick="saveProfileEdits()">💾 प्रोफ़ाइल सेव करें</button>
+        </div>
+
+        ${(u.messages && u.messages.length) ? `
+          <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+            <h4 style="color:var(--gold); margin-bottom:8px;">📬 प्राप्त संदेश (${u.messages.length})</h4>
+            ${u.messages.map(m => `<div class="comment-item"><strong>${m.from} (${m.time}):</strong> ${m.text}</div>`).join('')}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function updateAvatar(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        currentUser.avatar = ev.target.result;
+        saveDB();
+        renderProfile();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfileEdits() {
+      currentUser.wiki = {
+        title: document.getElementById('editWikiTitle').value.trim(),
+        role: document.getElementById('editWikiRole').value.trim(),
+        location: document.getElementById('editWikiLoc').value.trim(),
+        experience: document.getElementById('editWikiExp').value.trim(),
+        bio: document.getElementById('editWikiBio').value.trim()
+      };
+      currentUser.socials = {
+        instagram: document.getElementById('editIg').value.trim(),
+        youtube: document.getElementById('editYt').value.trim(),
+        linkedin: document.getElementById('editLi').value.trim(),
+        facebook: document.getElementById('editFb').value.trim(),
+        whatsapp: document.getElementById('editWa').value.trim()
+      };
+      saveDB();
+      renderProfile();
+      alert('✅ आपकी प्रोफ़ाइल और बायोग्राफी अपडेट हो गई है!');
+    }
+
+    function shareWikiWhatsApp() {
+      const w = currentUser.wiki;
+      const text = `📖 *${w.title} - BizConnect Biography*\n• पद: ${w.role}\n• स्थान: ${w.location}\n• अनुभव: ${w.experience}\n• परिचय: ${w.bio}`;
+      shareWhatsApp(text);
+    }
+
+    // Owner Admin Panel Rendering
+    function renderAdminPanel() {
+      document.getElementById('adminUsersList').innerHTML = db.users.map(u => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px;">
+          <span>${u.name} ${u.verified ? '✔️' : ''}</span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn btn-sm ${u.verified ? 'btn-outline' : ''}" onclick="adminToggleVerify('${u.id}')">
+              ${u.verified ? 'Remove Tick' : 'Verify ✔️'}
+            </button>
+            ${u.id !== currentUser.id ? `<button class="btn btn-sm btn-danger" onclick="adminDeleteUser('${u.id}')">🗑️</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('adminPostsList').innerHTML = db.posts.map(p => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); font-size:12px;">
+          <span style="max-width:75%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.text}</span>
+          <button class="btn btn-sm btn-danger" onclick="adminDeletePost('${p.id}')">🗑️</button>
+        </div>
+      `).join('') || '<p style="font-size:12px; color:var(--muted);">कोई पोस्ट नहीं।</p>';
+    }
+
+    function adminToggleVerify(uid) {
+      const u = db.users.find(x => x.id === uid);
+      if (u) {
+        u.verified = !u.verified;
+        saveDB();
+        renderAdminPanel();
+        renderAll();
+      }
+    }
+
+    function adminDeleteUser(uid) {
+      db.users = db.users.filter(u => u.id !== uid);
+      saveDB();
+      renderAdminPanel();
+      renderAll();
+    }
+
+    function adminDeletePost(pid) {
+      db.posts = db.posts.filter(p => p.id !== pid);
+      saveDB();
+      renderAdminPanel();
+      renderAll();
+    }
+
+    // Modal Helpers
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function renderAll() {
+      renderHome();
+      renderVideos();
+      renderSectors();
+      renderProfile();
+    }
+
+    if (currentUser) initApp();
   </script>
 </body>
 </html>
