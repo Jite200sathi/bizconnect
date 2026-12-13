@@ -1204,3 +1204,56 @@
   </script>
 </body>
 </html>
+<script>
+(function(){
+  const CLOUD = "qhhfzxmh", PRESET = "bizconnect";
+  setInterval(() => {
+    // 1. चैट इनपुट के पास Photo/Video (📎) बटन जोड़ें
+    document.querySelectorAll('input[type="text"]').forEach(inp => {
+      if ((inp.placeholder || '').toLowerCase().match(/msg|message|मैसेज|type|chat/) && !inp.parentElement.querySelector('.bc-media-lbl')) {
+        const lbl = document.createElement('label');
+        lbl.className = 'bc-media-lbl';
+        lbl.innerHTML = '📎<input type="file" accept="image/*,video/*" style="display:none">';
+        lbl.style.cssText = 'cursor:pointer;background:#091124;color:#facc15;border:1px solid #facc15;padding:5px 8px;border-radius:8px;margin-right:4px;font-size:14px;';
+        lbl.querySelector('input').onchange = async (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          const isVid = f.type.startsWith('video/');
+          const oldPh = inp.placeholder; inp.placeholder = '⏳ अपलोड हो रहा है...';
+          const fd = new FormData(); fd.append('file', f); fd.append('upload_preset', PRESET);
+          try {
+            const r = await fetch(`https://cloudinary.com{CLOUD}/${isVid?'video':'image'}/upload`, {method:'POST', body:fd});
+            const d = await r.json();
+            if (d.secure_url) {
+              inp.value = (isVid ? '🎬 ' : '🖼️ ') + d.secure_url;
+              const btn = inp.parentElement.querySelector('button');
+              if (btn) btn.click();
+            }
+          } catch(err) { alert('अपलोड एरर'); }
+          inp.placeholder = oldPh; e.target.value = '';
+        };
+        inp.parentElement.insertBefore(lbl, inp);
+      }
+    });
+
+    // 2. चैट के हर मैसेज/लिंक को फोटो-वीडियो में बदलें और Delete (🗑️) बटन लगाएं
+    document.querySelectorAll('[class*="chat"] div, [class*="msg"] div, [id*="chat"] p').forEach(el => {
+      if (el.children.length === 0 && el.innerText.trim() && !el.dataset.bcDone && el.offsetHeight < 250) {
+        el.dataset.bcDone = '1';
+        const txt = el.innerText.trim();
+        const urlMatch = txt.match(/https:\/\/res\.cloudinary\.com\/\S+/);
+        if (urlMatch) {
+          const u = urlMatch[0];
+          el.innerHTML = u.match(/\.(mp4|webm|mov)/i)
+            ? `<video src="${u}" controls style="max-width:200px;border-radius:8px;display:block;"></video>`
+            : `<img src="${u}" style="max-width:200px;border-radius:8px;display:block;" />`;
+        }
+        const del = document.createElement('button');
+        del.type = 'button'; del.innerText = ' 🗑️';
+        del.style.cssText = 'background:none;border:none;color:#ef4444;cursor:pointer;font-size:12px;';
+        del.onclick = (e) => { e.stopPropagation(); if(confirm('मैसेज डिलीट करें?')) el.remove(); };
+        el.appendChild(del);
+      }
+    });
+  }, 800);
+})();
+</script>
