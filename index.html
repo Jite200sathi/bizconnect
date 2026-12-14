@@ -1,53 +1,1042 @@
-<script>
-(function(){
-  const CLOUD = "qhhfzxmh", PRESET = "bizconnect";
-  setInterval(() => {
-    // 1. चैट इनपुट के पास Photo/Video (📎) बटन जोड़ें
-    document.querySelectorAll('input[type="text"]').forEach(inp => {
-      if ((inp.placeholder || '').toLowerCase().match(/msg|message|मैसेज|type|chat/) && !inp.parentElement.querySelector('.bc-media-lbl')) {
-        const lbl = document.createElement('label');
-        lbl.className = 'bc-media-lbl';
-        lbl.innerHTML = '📎<input type="file" accept="image/*,video/*" style="display:none">';
-        lbl.style.cssText = 'cursor:pointer;background:#091124;color:#facc15;border:1px solid #facc15;padding:5px 8px;border-radius:8px;margin-right:4px;font-size:14px;';
-        lbl.querySelector('input').onchange = async (e) => {
-          const f = e.target.files[0]; if (!f) return;
-          const isVid = f.type.startsWith('video/');
-          const oldPh = inp.placeholder; inp.placeholder = '⏳ अपलोड हो रहा है...';
-          const fd = new FormData(); fd.append('file', f); fd.append('upload_preset', PRESET);
-          try {
-            const r = await fetch(`https://cloudinary.com{CLOUD}/${isVid?'video':'image'}/upload`, {method:'POST', body:fd});
-            const d = await r.json();
-            if (d.secure_url) {
-              inp.value = (isVid ? '🎬 ' : '🖼️ ') + d.secure_url;
-              const btn = inp.parentElement.querySelector('button');
-              if (btn) btn.click();
-            }
-          } catch(err) { alert('अपलोड एरर'); }
-          inp.placeholder = oldPh; e.target.value = '';
-        };
-        inp.parentElement.insertBefore(lbl, inp);
-      }
-    });
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#091124" />
+  <title>BizConnect v13</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #091124;
+      --card: #101c38;
+      --card-light: #16264a;
+      --gold: #d4af37;
+      --gold-light: #f3d778;
+      --gold-dark: #9c7a1c;
+      --text: #f4f6fb;
+      --muted: #9aa7c7;
+      --danger: #ef4444;
+      --success: #10b981;
+      --border: rgba(212, 175, 55, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 76px; }
+    button, input, textarea, select { font-family: inherit; outline: none; }
+    
+    /* Gold Utilities */
+    .gold-text {
+      background: linear-gradient(135deg, #ffe993, #d4af37, #a37b16);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f3d778, #d4af37, #aa8218);
+      color: #091124;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn-gold:active { transform: scale(0.97); }
+    .btn-outline {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: rgba(239,68,68,0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239,68,68,0.4);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
 
-    // 2. चैट के हर मैसेज/लिंक को फोटो-वीडियो में बदलें और Delete (🗑️) बटन लगाएं
-    document.querySelectorAll('[class*="chat"] div, [class*="msg"] div, [id*="chat"] p').forEach(el => {
-      if (el.children.length === 0 && el.innerText.trim() && !el.dataset.bcDone && el.offsetHeight < 250) {
-        el.dataset.bcDone = '1';
-        const txt = el.innerText.trim();
-        const urlMatch = txt.match(/https:\/\/res\.cloudinary\.com\/\S+/);
-        if (urlMatch) {
-          const u = urlMatch[0];
-          el.innerHTML = u.match(/\.(mp4|webm|mov)/i)
-            ? `<video src="${u}" controls style="max-width:200px;border-radius:8px;display:block;"></video>`
-            : `<img src="${u}" style="max-width:200px;border-radius:8px;display:block;" />`;
-        }
-        const del = document.createElement('button');
-        del.type = 'button'; del.innerText = ' 🗑️';
-        del.style.cssText = 'background:none;border:none;color:#ef4444;cursor:pointer;font-size:12px;';
-        del.onclick = (e) => { e.stopPropagation(); if(confirm('मैसेज डिलीट करें?')) el.remove(); };
-        el.appendChild(del);
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(9, 17, 36, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+    .ec-badge {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(145deg, #16274d, #080f20);
+      border: 1.5px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-family: Georgia, serif; font-weight: 900; font-size: 18px;
+      color: var(--gold-light);
+      box-shadow: 0 2px 10px rgba(212,175,55,0.25);
+    }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 10px; color: var(--muted); display: block; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .search-box {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; color: var(--text); font-size: 14px;
+    }
+
+    /* Container & Cards */
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+    .card.boosted { border: 1.5px solid var(--gold); box-shadow: 0 0 18px rgba(212,175,55,0.18); }
+    .badge-boost {
+      display: inline-block; background: rgba(212,175,55,0.18); color: var(--gold-light);
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-bottom: 6px;
+    }
+    .input-field {
+      width: 100%; background: #0b152c; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    /* Post Header & Actions */
+    .post-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .user-chip { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+      background: var(--card-light); border: 1.5px solid var(--gold);
+      display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--gold);
+    }
+    .post-actions {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(9, 17, 36, 0.98); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); height: 64px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--gold-light); }
+    .nav-icon { font-size: 19px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.85);
+      z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--gold); border-radius: 16px;
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; padding: 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+    /* Chat DM */
+    .chat-messages {
+      height: 300px; overflow-y: auto; background: #070e1d; border-radius: 12px;
+      padding: 10px; border: 1px solid var(--border); margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .msg-bubble {
+      max-width: 80%; padding: 9px 12px; border-radius: 12px; font-size: 14px; position: relative;
+    }
+    .msg-me { align-self: flex-end; background: linear-gradient(135deg, #273d70, #1a2b52); border: 1px solid var(--gold); }
+    .msg-them { align-self: flex-start; background: var(--card-light); border: 1px solid rgba(255,255,255,0.1); }
+    .msg-del {
+      background: none; border: none; color: #fca5a5; cursor: pointer; font-size: 12px; margin-left: 8px;
+    }
+    .chat-controls { display: flex; gap: 6px; align-items: center; }
+
+    /* Digital Visiting Card */
+    .visiting-card {
+      background: linear-gradient(135deg, #132347 0%, #091124 60%, #1c1708 100%);
+      border: 1.5px solid var(--gold); border-radius: 16px; padding: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5); margin-bottom: 14px;
+    }
+
+    /* Wiki Bio */
+    .wiki-box {
+      background: #0c1730; border-left: 3px solid var(--gold); padding: 12px;
+      border-radius: 8px; margin-top: 10px; font-size: 14px; line-height: 1.55;
+    }
+
+    /* Auth Screen */
+    #authScreen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .hidden { display: none !important; }
+    .sector-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .sector-item {
+      background: var(--card-light); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; text-align: center; cursor: pointer;
+    }
+    .sector-item:hover { border-color: var(--gold); }
+    video, img.media-preview { width: 100%; border-radius: 10px; margin-top: 8px; max-height: 320px; object-fit: cover; }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen">
+    <div class="card" style="width:100%; max-width:400px; text-align:center; padding:24px;">
+      <div class="ec-badge" style="width:64px; height:64px; font-size:28px; margin:0 auto 12px;">EC</div>
+      <h1 class="gold-text" style="font-size:26px; margin-bottom:4px;">BizConnect v13</h1>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:18px;">Executive Business Network & Work Proposals</p>
+
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button id="tabLoginBtn" class="btn-gold" style="flex:1;" onclick="switchAuthMode('login')">Login</button>
+        <button id="tabSignupBtn" class="btn-outline" style="flex:1;" onclick="switchAuthMode('signup')">Sign Up</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <input id="authName" class="input-field hidden" type="text" placeholder="Full Name / Company Name" />
+        <input id="authPhone" class="input-field hidden" type="tel" placeholder="Phone Number (+91...)" />
+        <input id="authEmail" class="input-field" type="email" placeholder="Email Address" required />
+        <input id="authPass" class="input-field" type="password" placeholder="Password" required />
+        <button type="submit" class="btn-gold" style="width:100%; margin-bottom:10px;" id="authSubmitBtn">Login to BizConnect</button>
+      </form>
+      <button class="btn-outline" style="width:100%; font-size:13px;" onclick="quickDemoLogin()">⚡ Instant Demo Login</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="hidden">
+    <header>
+      <div class="top-bar">
+        <div class="brand" onclick="handleLogoTap()" title="BizConnect v13">
+          <div class="ec-badge">EC</div>
+          <div>
+            <div class="brand-title gold-text">BizConnect <span style="font-size:11px;">v13</span></div>
+            <span class="brand-sub">Executive Network</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="installBtn" class="btn-gold hidden" style="padding:7px 11px; font-size:12px;" onclick="triggerInstall()">📲 Install App</button>
+          <button class="btn-ghost" onclick="openChatListModal()">💬 DM</button>
+          <button class="btn-ghost" onclick="logout()">🚪</button>
+        </div>
+      </div>
+      <input id="globalSearch" class="search-box" type="search" placeholder="🔍 Search posts, proposals, videos, sectors, or members..." oninput="renderAll()" />
+    </header>
+
+    <main class="container">
+      <!-- TAB 1: HOME -->
+      <section id="tab-home">
+        <div class="card">
+          <h3 class="gold-text" style="margin-bottom:10px; font-size:16px;">Create Post or Work Proposal</h3>
+          <select id="postType" class="input-field">
+            <option value="Work Proposal">💼 Work Proposal / Tender</option>
+            <option value="Business Update">📢 LinkedIn-Style Business Update</option>
+          </select>
+          <input id="postTitle" class="input-field" type="text" placeholder="Headline / Proposal Title" />
+          <textarea id="postBody" class="input-field" rows="3" placeholder="Describe project scope, budget, or business insight..."></textarea>
+          <input id="postPhone" class="input-field" type="tel" placeholder="Contact Phone for WhatsApp / Picker (optional)" />
+          <button class="btn-gold" style="width:100%;" onclick="createPost()">Publish to Feed</button>
+        </div>
+        <div id="feedList"></div>
+      </section>
+
+      <!-- TAB 2: VIDEO -->
+      <section id="tab-video" class="hidden">
+        <div class="card">
+          <h3 class="gold-text" style="margin-bottom:8px; font-size:16px;">Upload Business Pitch / Reel</h3>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Powered by Cloudinary (Cloud: <b>qhhfzxmh</b> | Preset: <b>bizconnect</b>)</p>
+          <input id="videoTitle" class="input-field" type="text" placeholder="Video Title / Pitch Summary" />
+          <input id="videoFile" class="input-field" type="file" accept="video/*" />
+          <button id="uploadVideoBtn" class="btn-gold" style="width:100%;" onclick="uploadVideo()">⬆️ Upload Video</button>
+          <p id="videoStatus" style="font-size:12px; color:var(--gold-light); margin-top:8px;"></p>
+        </div>
+        <div id="videoList"></div>
+      </section>
+
+      <!-- TAB 3: SECTORS -->
+      <section id="tab-sectors" class="hidden">
+        <div class="card">
+          <h3 class="gold-text" style="margin-bottom:6px;">Industry Sectors</h3>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Tap a sector to filter opportunities and connect with verified specialists.</p>
+          <div class="sector-grid" id="sectorGrid"></div>
+        </div>
+        <div id="sectorResults"></div>
+      </section>
+
+      <!-- TAB 4: PROFILE -->
+      <section id="tab-profile" class="hidden">
+        <!-- Digital Visiting Card -->
+        <div class="visiting-card" id="visitingCard">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <img id="vcAvatar" class="avatar" style="width:58px; height:58px;" src="" alt="Avatar" />
+              <div>
+                <h2 id="vcName" class="gold-text" style="font-size:20px;">Member Name</h2>
+                <p id="vcRole" style="font-size:13px; color:var(--muted);">Founder & Executive</p>
+                <p id="vcPhone" style="font-size:12px; color:var(--gold-light); margin-top:2px;">📞 +91 98765 43210</p>
+              </div>
+            </div>
+            <div class="ec-badge" style="width:36px; height:36px; font-size:15px;">EC</div>
+          </div>
+          <div id="vcSocials" style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; font-size:12px;"></div>
+          <div style="margin-top:14px; display:flex; gap:8px;">
+            <button class="btn-gold" style="flex:1; font-size:13px;" onclick="shareVisitingCard()">📤 Share Digital Card</button>
+            <label class="btn-outline" style="font-size:13px; cursor:pointer; text-align:center;">
+              📷 Photo
+              <input type="file" accept="image/*" class="hidden" onchange="uploadProfilePhoto(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Edit Profile & Social Links -->
+        <div class="card">
+          <h3 class="gold-text" style="margin-bottom:10px; font-size:16px;">Profile & Social Links</h3>
+          <input id="profName" class="input-field" type="text" placeholder="Full Name" />
+          <input id="profRole" class="input-field" type="text" placeholder="Headline / Designation" />
+          <input id="profPhone" class="input-field" type="tel" placeholder="Phone Number" />
+          <input id="profLinkedin" class="input-field" type="url" placeholder="LinkedIn URL" />
+          <input id="profInstagram" class="input-field" type="url" placeholder="Instagram / Portfolio URL" />
+          <button class="btn-gold" style="width:100%;" onclick="saveProfile()">Save Profile Details</button>
+        </div>
+
+        <!-- Wikipedia-Style Biography -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 class="gold-text" style="font-size:16px;">📖 Wikipedia-Style Biography</h3>
+            <button class="btn-ghost" onclick="toggleWikiEdit()">✏️ Edit Wiki</button>
+          </div>
+          <div id="wikiDisplay" class="wiki-box"></div>
+          <div id="wikiEditor" class="hidden" style="margin-top:10px;">
+            <input id="wikiHeading" class="input-field" type="text" placeholder="Encyclopedia Article Title" />
+            <textarea id="wikiContent" class="input-field" rows="5" placeholder="Write formal biography, career milestones, awards, and ventures..."></textarea>
+            <button class="btn-gold" style="width:100%;" onclick="saveWiki()">Publish Biography Page</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</button>
+      <button class="nav-btn" id="nav-video" onclick="switchTab('video')"><span class="nav-icon">🎬</span>Video</button>
+      <button class="nav-btn" id="nav-sectors" onclick="switchTab('sectors')"><span class="nav-icon">🏢</span>Sectors</button>
+      <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span class="nav-icon">👤</span>Profile</button>
+    </nav>
+  </div>
+
+  <!-- MODAL: INSTAGRAM 2-WAY CHAT DM -->
+  <div id="chatModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 class="gold-text" id="chatPartnerName">Direct Message</h3>
+          <span id="chatPartnerPhone" style="font-size:12px; color:var(--muted);"></span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-ghost" onclick="openContactPicker()" title="Pick Contact Number">📇 Pick Number</button>
+          <button class="btn-danger" onclick="closeModal('chatModal')">✕</button>
+        </div>
+      </div>
+
+      <div id="chatMessages" class="chat-messages"></div>
+
+      <div class="chat-controls">
+        <label class="btn-ghost" style="cursor:pointer; padding:9px 11px;" title="Attach Image or Video via Cloudinary">
+          📎
+          <input type="file" id="chatMediaInput" accept="image/*,video/*" class="hidden" onchange="sendChatMedia(event)" />
+        </label>
+        <input id="chatTextInput" class="input-field" style="margin-bottom:0; flex:1;" type="text" placeholder="Message..." onkeydown="if(event.key==='Enter') sendChatText()" />
+        <button class="btn-gold" onclick="sendChatText()">Send</button>
+      </div>
+      <p id="chatUploadStatus" style="font-size:11px; color:var(--gold-light); margin-top:6px;"></p>
+    </div>
+  </div>
+
+  <!-- MODAL: CONTACT NUMBER PICKER -->
+  <div id="contactModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="gold-text">📇 Contact Number Picker</h3>
+        <button class="btn-danger" onclick="closeModal('contactModal')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Select a directory contact to insert into chat or call directly:</p>
+      <div id="contactList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: OWNER-ONLY ADMIN PANEL -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="gold-text">🛡️ Owner Admin Panel</h3>
+        <button class="btn-danger" onclick="closeModal('adminModal')">✕</button>
+      </div>
+      <div class="card" style="background:#0a1329;">
+        <h4 style="font-size:14px; margin-bottom:8px;">Change Admin Access PIN</h4>
+        <div style="display:flex; gap:8px;">
+          <input id="newAdminPin" class="input-field" style="margin-bottom:0;" type="password" maxlength="8" placeholder="New PIN" />
+          <button class="btn-gold" onclick="updateAdminPin()">Update</button>
+        </div>
+      </div>
+      <div class="card" style="background:#0a1329;">
+        <h4 style="font-size:14px; margin-bottom:8px;">Platform Stats & Moderation</h4>
+        <p id="adminStats" style="font-size:13px; color:var(--muted); margin-bottom:10px;"></p>
+        <div id="adminReports"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- CLOUDINARY CONFIG ---
+    const CLOUD_NAME = 'qhhfzxmh';
+    const UPLOAD_PRESET = 'bizconnect';
+
+    // --- STATE & STORAGE ---
+    const defaultPosts = [
+      {
+        id: 'p1',
+        author: 'Aarav Mehta',
+        role: 'Infrastructure & Solar Director',
+        phone: '+919811122334',
+        type: 'Work Proposal',
+        title: '500kW Commercial Solar EPC Partner Needed',
+        body: 'Looking for certified electrical contractors for an industrial rooftop installation in Noida. Immediate mobilization.',
+        boosted: true,
+        reports: 0,
+        applied: false,
+        time: '2h ago'
+      },
+      {
+        id: 'p2',
+        author: 'Neha Kapoor',
+        role: 'FinTech Product Lead',
+        phone: '+919822233445',
+        type: 'Business Update',
+        title: 'B2B Cross-Border Payment API Milestone',
+        body: 'Excited to share that our treasury settlement engine crossed $12M monthly volume across 140 SME exporters.',
+        boosted: false,
+        reports: 0,
+        applied: false,
+        time: '5h ago'
       }
+    ];
+
+    const defaultVideos = [
+      {
+        id: 'v1',
+        author: 'Vikram Singhania',
+        title: 'Smart Logistics Warehouse Automation Demo',
+        url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
+      }
+    ];
+
+    const sectorsData = [
+      { name: 'FinTech & Banking', icon: '💳', count: '142 Pros' },
+      { name: 'Real Estate & Infra', icon: '🏗️', count: '98 Pros' },
+      { name: 'IT & AI Solutions', icon: '💻', count: '215 Pros' },
+      { name: 'Manufacturing & Supply', icon: '🏭', count: '84 Pros' },
+      { name: 'Healthcare & Pharma', icon: '⚕️', count: '67 Pros' },
+      { name: 'Renewable Energy', icon: '⚡', count: '53 Pros' }
+    ];
+
+    let state = {
+      user: JSON.parse(localStorage.getItem('bc13_user')) || null,
+      posts: JSON.parse(localStorage.getItem('bc13_posts')) || defaultPosts,
+      videos: JSON.parse(localStorage.getItem('bc13_videos')) || defaultVideos,
+      chats: JSON.parse(localStorage.getItem('bc13_chats')) || {},
+      adminPin: localStorage.getItem('bc13_admin_pin') || '1234',
+      activeChatPartner: 'Aarav Mehta',
+      activeChatPhone: '+919811122334',
+      selectedSector: ''
+    };
+
+    function saveState() {
+      localStorage.setItem('bc13_user', JSON.stringify(state.user));
+      localStorage.setItem('bc13_posts', JSON.stringify(state.posts));
+      localStorage.setItem('bc13_videos', JSON.stringify(state.videos));
+      localStorage.setItem('bc13_chats', JSON.stringify(state.chats));
+      localStorage.setItem('bc13_admin_pin', state.adminPin);
+    }
+
+    // --- PWA SERVICE WORKER & INSTALL ---
+    let deferredPrompt = null;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').classList.remove('hidden');
     });
-  }, 800);
-})();
-                                                                     </script>
+    async function triggerInstall() {
+      if (!deferredPrompt) return alert('Use Chrome menu -> Install App to add BizConnect v13.');
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBtn').classList.add('hidden');
+    }
+
+    // --- AUTHENTICATION ---
+    let authMode = 'login';
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabLoginBtn').className = mode === 'login' ? 'btn-gold' : 'btn-outline';
+      document.getElementById('tabSignupBtn').className = mode === 'signup' ? 'btn-gold' : 'btn-outline';
+      document.getElementById('authName').classList.toggle('hidden', mode === 'login');
+      document.getElementById('authPhone').classList.toggle('hidden', mode === 'login');
+      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Login to BizConnect' : 'Create Executive Account';
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+      const phone = document.getElementById('authPhone').value.trim() || '+919800011223';
+      loginUser({
+        name,
+        email,
+        phone,
+        role: 'Managing Director',
+        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=16264a&color=f3d778`,
+        linkedin: 'https://linkedin.com',
+        instagram: 'https://instagram.com',
+        wikiHeading: name,
+        wikiContent: `${name} is an executive member on BizConnect v13 specializing in strategic partnerships, enterprise growth, and cross-sector proposals.`
+      });
+    }
+
+    function quickDemoLogin() {
+      loginUser({
+        name: 'Rohan Sharma',
+        email: 'rohan@bizconnect.app',
+        phone: '+919810055443',
+        role: 'Founder & Strategy Consultant',
+        avatar: 'https://ui-avatars.com/api/?name=Rohan+Sharma&background=16264a&color=f3d778',
+        linkedin: 'https://linkedin.com',
+        instagram: 'https://instagram.com',
+        wikiHeading: 'Rohan Sharma (Entrepreneur)',
+        wikiContent: 'Rohan Sharma is an Indian business strategist and founder active in B2B digital transformation, infrastructure advisory, and angel investments.'
+      });
+    }
+
+    function loginUser(userObj) {
+      state.user = userObj;
+      saveState();
+      initApp();
+    }
+
+    function logout() {
+      state.user = null;
+      localStorage.removeItem('bc13_user');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    // --- TABS & NAVIGATION ---
+    function switchTab(tab) {
+      ['home', 'video', 'sectors', 'profile'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      });
+      if (tab === 'profile') loadProfileUI();
+    }
+
+    // --- HOME FEED: LINKEDIN POSTS & WORK PROPOSALS ---
+    function createPost() {
+      const type = document.getElementById('postType').value;
+      const title = document.getElementById('postTitle').value.trim();
+      const body = document.getElementById('postBody').value.trim();
+      const phone = document.getElementById('postPhone').value.trim() || state.user.phone;
+      if (!title || !body) return alert('Please enter a title and description.');
+
+      state.posts.unshift({
+        id: 'p' + Date.now(),
+        author: state.user.name,
+        role: state.user.role,
+        phone,
+        type,
+        title,
+        body,
+        boosted: false,
+        reports: 0,
+        applied: false,
+        time: 'Just now'
+      });
+      saveState();
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postBody').value = '';
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const q = document.getElementById('globalSearch').value.toLowerCase();
+      const container = document.getElementById('feedList');
+      const sorted = [...state.posts].sort((a, b) => (b.boosted ? 1 : 0) - (a.boosted ? 1 : 0));
+      const filtered = sorted.filter(p =>
+        p.title.toLowerCase().includes(q) ||
+        p.body.toLowerCase().includes(q) ||
+        p.author.toLowerCase().includes(q) ||
+        p.type.toLowerCase().includes(q)
+      );
+
+      container.innerHTML = filtered.map(p => `
+        <div class="card ${p.boosted ? 'boosted' : ''}">
+          ${p.boosted ? '<span class="badge-boost">🚀 BOOSTED PROPOSAL</span>' : ''}
+          <div class="post-head">
+            <div class="user-chip" onclick="openChatWith('${escapeHtml(p.author)}', '${escapeHtml(p.phone)}')">
+              <div class="avatar">${p.author.charAt(0)}</div>
+              <div>
+                <div style="font-weight:700; font-size:15px;">${escapeHtml(p.author)} <span style="font-size:11px; color:var(--gold-light);">• Chat</span></div>
+                <div style="font-size:12px; color:var(--muted);">${escapeHtml(p.role)} • ${p.time}</div>
+              </div>
+            </div>
+            <span style="font-size:11px; background:#182952; padding:4px 8px; border-radius:8px; color:var(--gold-light);">${escapeHtml(p.type)}</span>
+          </div>
+          <h4 style="margin-bottom:6px; font-size:16px;">${escapeHtml(p.title)}</h4>
+          <p style="font-size:14px; color:#d7e0f5; line-height:1.5;">${escapeHtml(p.body)}</p>
+          <div class="post-actions">
+            <button class="btn-gold" style="padding:6px 12px; font-size:12px;" onclick="applyPost('${p.id}')">${p.applied ? '✅ Applied' : '📩 Apply'}</button>
+            <button class="btn-ghost" onclick="boostPost('${p.id}')">🚀 ${p.boosted ? 'Boosted' : 'Boost'}</button>
+            <button class="btn-ghost" onclick="whatsappShare('${escapeHtml(p.title)}', '${escapeHtml(p.body)}')">🟢 WhatsApp</button>
+            <button class="btn-ghost" onclick="reportPost('${p.id}')">🚩 Report (${p.reports})</button>
+            <button class="btn-danger" onclick="deletePost('${p.id}')">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join('') || '<p style="text-align:center; color:var(--muted);">No matching posts found.</p>';
+    }
+
+    function applyPost(id) {
+      const post = state.posts.find(p => p.id === id);
+      if (post) {
+        post.applied = !post.applied;
+        saveState();
+        renderFeed();
+      }
+    }
+    function boostPost(id) {
+      const post = state.posts.find(p => p.id === id);
+      if (post) {
+        post.boosted = !post.boosted;
+        saveState();
+        renderFeed();
+      }
+    }
+    function whatsappShare(title, body) {
+      const text = encodeURIComponent(`*BizConnect v13 Proposal*
+*${title}*
+${body}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+    function reportPost(id) {
+      const post = state.posts.find(p => p.id === id);
+      if (post) {
+        post.reports += 1;
+        saveState();
+        renderFeed();
+        alert('Post flagged for Owner Admin review.');
+      }
+    }
+    function deletePost(id) {
+      state.posts = state.posts.filter(p => p.id !== id);
+      saveState();
+      renderFeed();
+    }
+
+    // --- CLOUDINARY UPLOAD HELPER ---
+    async function uploadToCloudinary(file, resourceType = 'auto') {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', UPLOAD_PRESET);
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`, {
+        method: 'POST',
+        body: formData
+      });
+      if (!res.ok) throw new Error('Cloudinary upload failed');
+      return await res.json();
+    }
+
+    // --- VIDEO TAB ---
+    async function uploadVideo() {
+      const title = document.getElementById('videoTitle').value.trim();
+      const fileInput = document.getElementById('videoFile');
+      const status = document.getElementById('videoStatus');
+      if (!fileInput.files.length) return alert('Select a video file first.');
+
+      status.textContent = 'Uploading to Cloudinary...';
+      try {
+        const data = await uploadToCloudinary(fileInput.files[0], 'video');
+        state.videos.unshift({
+          id: 'v' + Date.now(),
+          author: state.user.name,
+          title: title || fileInput.files[0].name,
+          url: data.secure_url
+        });
+        saveState();
+        document.getElementById('videoTitle').value = '';
+        fileInput.value = '';
+        status.textContent = 'Video uploaded successfully!';
+        renderVideos();
+      } catch (err) {
+        // Fallback local preview if offline/preset restricted
+        const localUrl = URL.createObjectURL(fileInput.files[0]);
+        state.videos.unshift({
+          id: 'v' + Date.now(),
+          author: state.user.name,
+          title: title || fileInput.files[0].name,
+          url: localUrl
+        });
+        saveState();
+        status.textContent = 'Uploaded (local preview fallback).';
+        renderVideos();
+      }
+    }
+
+    function renderVideos() {
+      const q = document.getElementById('globalSearch').value.toLowerCase();
+      const list = document.getElementById('videoList');
+      const filtered = state.videos.filter(v => v.title.toLowerCase().includes(q) || v.author.toLowerCase().includes(q));
+      list.innerHTML = filtered.map(v => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div>
+              <h4 style="font-size:15px;">${escapeHtml(v.title)}</h4>
+              <span style="font-size:12px; color:var(--muted);">By ${escapeHtml(v.author)}</span>
+            </div>
+            <button class="btn-danger" onclick="deleteVideo('${v.id}')">🗑️ Delete</button>
+          </div>
+          <video controls src="${v.url}"></video>
+        </div>
+      `).join('');
+    }
+
+    function deleteVideo(id) {
+      state.videos = state.videos.filter(v => v.id !== id);
+      saveState();
+      renderVideos();
+    }
+
+    // --- SECTORS TAB ---
+    function renderSectors() {
+      const grid = document.getElementById('sectorGrid');
+      grid.innerHTML = sectorsData.map(s => `
+        <div class="sector-item" onclick="selectSector('${s.name}')">
+          <div style="font-size:26px; margin-bottom:4px;">${s.icon}</div>
+          <div style="font-weight:700; font-size:13px; color:var(--gold-light);">${s.name}</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">${s.count}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectSector(name) {
+      state.selectedSector = name;
+      document.getElementById('sectorResults').innerHTML = `
+        <div class="card">
+          <h4 class="gold-text" style="margin-bottom:6px;">${name} — Verified Network</h4>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Active members & tenders in ${name}.</p>
+          <button class="btn-gold" style="font-size:12px;" onclick="openChatWith('${name} Desk', '+919800099887')">💬 Message Sector Desk</button>
+        </div>
+      `;
+    }
+
+    // --- INSTAGRAM 2-WAY CHAT DM & CONTACT PICKER ---
+    function openChatListModal() {
+      openChatWith(state.activeChatPartner, state.activeChatPhone);
+    }
+
+    function openChatWith(partner, phone) {
+      state.activeChatPartner = partner;
+      state.activeChatPhone = phone || '+919811122334';
+      document.getElementById('chatPartnerName').textContent = partner;
+      document.getElementById('chatPartnerPhone').textContent = state.activeChatPhone;
+      if (!state.chats[partner]) {
+        state.chats[partner] = [
+          { id: 'm1', sender: 'them', type: 'text', content: `Hello! Connected with ${partner} on BizConnect v13.` }
+        ];
+      }
+      renderChatMessages();
+      document.getElementById('chatModal').classList.add('open');
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chatMessages');
+      const msgs = state.chats[state.activeChatPartner] || [];
+      box.innerHTML = msgs.map(m => {
+        let bodyHtml = '';
+        if (m.type === 'text') bodyHtml = `<span>${escapeHtml(m.content)}</span>`;
+        if (m.type === 'image') bodyHtml = `<img class="media-preview" src="${m.content}" alt="Image" />`;
+        if (m.type === 'video') bodyHtml = `<video controls src="${m.content}"></video>`;
+        return `
+          <div class="msg-bubble ${m.sender === 'me' ? 'msg-me' : 'msg-them'}">
+            ${bodyHtml}
+            <button class="msg-del" onclick="deleteChatMessage('${m.id}')" title="Delete">🗑️</button>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChatText() {
+      const input = document.getElementById('chatTextInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.chats[state.activeChatPartner].push({
+        id: 'm' + Date.now(),
+        sender: 'me',
+        type: 'text',
+        content: text
+      });
+      input.value = '';
+      saveState();
+      renderChatMessages();
+    }
+
+    async function sendChatMedia(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const status = document.getElementById('chatUploadStatus');
+      const isVideo = file.type.startsWith('video/');
+      status.textContent = 'Uploading media via Cloudinary...';
+      try {
+        const res = await uploadToCloudinary(file, isVideo ? 'video' : 'image');
+        state.chats[state.activeChatPartner].push({
+          id: 'm' + Date.now(),
+          sender: 'me',
+          type: isVideo ? 'video' : 'image',
+          content: res.secure_url
+        });
+        status.textContent = '';
+      } catch (err) {
+        state.chats[state.activeChatPartner].push({
+          id: 'm' + Date.now(),
+          sender: 'me',
+          type: isVideo ? 'video' : 'image',
+          content: URL.createObjectURL(file)
+        });
+        status.textContent = 'Sent using local preview.';
+      }
+      e.target.value = '';
+      saveState();
+      renderChatMessages();
+    }
+
+    function deleteChatMessage(msgId) {
+      state.chats[state.activeChatPartner] = state.chats[state.activeChatPartner].filter(m => m.id !== msgId);
+      saveState();
+      renderChatMessages();
+    }
+
+    async function openContactPicker() {
+      // Try native Web Contact Picker API first if supported on mobile Chrome
+      if ('contacts' in navigator && 'ContactsManager' in window) {
+        try {
+          const picked = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (picked && picked.length) {
+            const cName = picked[0].name?.[0] || 'Contact';
+            const cTel = picked[0].tel?.[0] || '';
+            insertPickedContact(cName, cTel);
+            return;
+          }
+        } catch (e) {}
+      }
+      // Fallback in-app executive directory picker
+      const contacts = [
+        { name: 'Aarav Mehta (Solar EPC)', phone: '+91 98111 22334' },
+        { name: 'Neha Kapoor (FinTech)', phone: '+91 98222 33445' },
+        { name: 'Vikram Singhania (Logistics)', phone: '+91 98333 44556' },
+        { name: state.user.name + ' (My Number)', phone: state.user.phone }
+      ];
+      document.getElementById('contactList').innerHTML = contacts.map(c => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:10px;">
+          <div>
+            <div style="font-weight:700; font-size:14px;">${escapeHtml(c.name)}</div>
+            <div style="font-size:12px; color:var(--gold-light);">${escapeHtml(c.phone)}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-gold" style="padding:6px 10px; font-size:12px;" onclick="insertPickedContact('${escapeHtml(c.name)}', '${escapeHtml(c.phone)}')">Insert</button>
+            <a href="tel:${c.phone.replace(/\s+/g,'')}" class="btn-outline" style="padding:6px 10px; font-size:12px; text-decoration:none;">📞</a>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('contactModal').classList.add('open');
+    }
+
+    function insertPickedContact(name, phone) {
+      closeModal('contactModal');
+      const input = document.getElementById('chatTextInput');
+      input.value = `📇 Contact: ${name} — ${phone}`;
+      input.focus();
+    }
+
+    // --- PROFILE, VISITING CARD & WIKIPEDIA BIO ---
+    function loadProfileUI() {
+      const u = state.user;
+      document.getElementById('vcAvatar').src = u.avatar;
+      document.getElementById('vcName').textContent = u.name;
+      document.getElementById('vcRole').textContent = u.role;
+      document.getElementById('vcPhone').textContent = '📞 ' + u.phone;
+      document.getElementById('vcSocials').innerHTML = `
+        <a href="${u.linkedin}" target="_blank" style="color:var(--gold-light); text-decoration:none;">🔗 LinkedIn</a>
+        <a href="${u.instagram}" target="_blank" style="color:var(--gold-light); text-decoration:none;">📸 Instagram</a>
+      `;
+
+      document.getElementById('profName').value = u.name;
+      document.getElementById('profRole').value = u.role;
+      document.getElementById('profPhone').value = u.phone;
+      document.getElementById('profLinkedin').value = u.linkedin;
+      document.getElementById('profInstagram').value = u.instagram;
+
+      document.getElementById('wikiHeading').value = u.wikiHeading || u.name;
+      document.getElementById('wikiContent').value = u.wikiContent || '';
+      document.getElementById('wikiDisplay').innerHTML = `
+        <h4 style="font-family:Georgia,serif; font-size:17px; color:var(--gold-light); border-bottom:1px solid var(--border); padding-bottom:4px; margin-bottom:8px;">
+          ${escapeHtml(u.wikiHeading || u.name)}
+        </h4>
+        <p>${escapeHtml(u.wikiContent || 'No biography added yet.')}</p>
+      `;
+    }
+
+    async function uploadProfilePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const res = await uploadToCloudinary(file, 'image');
+        state.user.avatar = res.secure_url;
+      } catch (err) {
+        state.user.avatar = URL.createObjectURL(file);
+      }
+      saveState();
+      loadProfileUI();
+    }
+
+    function saveProfile() {
+      state.user.name = document.getElementById('profName').value.trim() || state.user.name;
+      state.user.role = document.getElementById('profRole').value.trim();
+      state.user.phone = document.getElementById('profPhone').value.trim();
+      state.user.linkedin = document.getElementById('profLinkedin').value.trim();
+      state.user.instagram = document.getElementById('profInstagram').value.trim();
+      saveState();
+      loadProfileUI();
+      alert('Digital Visiting Card & Profile updated!');
+    }
+
+    function shareVisitingCard() {
+      const u = state.user;
+      const cardText = `${u.name} | ${u.role}
+Phone: ${u.phone}
+LinkedIn: ${u.linkedin}
+Connect on BizConnect v13`;
+      if (navigator.share) {
+        navigator.share({ title: `${u.name} - Digital Visiting Card`, text: cardText }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(cardText);
+        alert('Digital Visiting Card copied to clipboard!');
+      }
+    }
+
+    function toggleWikiEdit() {
+      document.getElementById('wikiEditor').classList.toggle('hidden');
+    }
+
+    function saveWiki() {
+      state.user.wikiHeading = document.getElementById('wikiHeading').value.trim();
+      state.user.wikiContent = document.getElementById('wikiContent').value.trim();
+      saveState();
+      loadProfileUI();
+      document.getElementById('wikiEditor').classList.add('hidden');
+    }
+
+    // --- OWNER-ONLY HIDDEN ADMIN PANEL (5 TAPS ON EC LOGO + PIN) ---
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+
+    function handleLogoTap() {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2000);
+
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        const enteredPin = prompt('Enter Owner Admin PIN:');
+        if (enteredPin === state.adminPin) {
+          openAdminPanel();
+        } else if (enteredPin !== null) {
+          alert('Invalid PIN.');
+        }
+      }
+    }
+
+    function openAdminPanel() {
+      document.getElementById('adminStats').textContent =
+        `Total Posts: ${state.posts.length} | Videos: ${state.videos.length} | Active PIN: ****`;
+      const reported = state.posts.filter(p => p.reports > 0);
+      document.getElementById('adminReports').innerHTML = reported.length
+        ? reported.map(r => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px solid var(--border);">
+              <span style="font-size:12px;">${escapeHtml(r.title)} (${r.reports} reports)</span>
+              <button class="btn-danger" onclick="deletePost('${r.id}'); openAdminPanel();">Remove</button>
+            </div>
+          `).join('')
+        : '<p style="font-size:12px; color:var(--success);">No reported posts.</p>';
+      document.getElementById('adminModal').classList.add('open');
+    }
+
+    function updateAdminPin() {
+      const newPin = document.getElementById('newAdminPin').value.trim();
+      if (newPin.length < 4) return alert('PIN must be at least 4 digits.');
+      state.adminPin = newPin;
+      saveState();
+      document.getElementById('newAdminPin').value = '';
+      alert('Owner Admin PIN updated successfully!');
+    }
+
+    // --- UTILITIES ---
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderFeed();
+      renderVideos();
+    }
+
+    function initApp() {
+      if (!state.user) return;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      renderFeed();
+      renderVideos();
+      renderSectors();
+      loadProfileUI();
+    }
+
+    if (state.user) initApp();
+  </script>
+</body>
+</html>
