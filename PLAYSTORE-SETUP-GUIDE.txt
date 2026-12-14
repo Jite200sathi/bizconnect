@@ -1,0 +1,29 @@
+========================================================
+BIZCONNECT v13 — FIREBASE & PLAY STORE (.AAB) SETUP GUIDE
+========================================================
+
+STEP 1: ADD PRIVACY POLICY TO YOUR WEBSITE
+1. Upload 'privacy.html' into your main website folder alongside 'index.html'.
+2. Deploy to Vercel. Your live Privacy Policy URL will be:
+   https://your-project-name.vercel.app/privacy.html
+   (Save this URL — Google Play Console requires it!)
+
+STEP 2: SETUP LIVE FIREBASE DATABASE
+1. Go to https://console.firebase.google.com and create a project.
+2. Enable Authentication -> Sign-in method -> Email/Password.
+3. Enable Cloud Firestore -> Create Database -> Paste rules from 'firestore.rules'.
+4. Go to Authentication -> Settings -> Authorized Domains -> Add your Vercel domain:
+   your-project-name.vercel.app
+
+STEP 3: GENERATE PLAY STORE .AAB FILE (NO CODING NEEDED)
+1. Open https://www.pwabuilder.com in your browser.
+2. Enter your live Vercel URL (https://your-project-name.vercel.app) and click Start.
+3. Click "Package for Stores" -> Select "Android" -> Click "Generate Package".
+4. Download the ZIP from PWABuilder. Inside you will find:
+   - Your signed '.aab' file (upload this to Google Play Console).
+   - 'assetlinks.json' file.
+
+STEP 4: REMOVE BROWSER TOP BAR IN ANDROID APP
+1. Inside your website folder, create a folder named: .well-known
+2. Put 'assetlinks.json' inside '.well-known/assetlinks.json'.
+3. Re-deploy to Vercel so https://your-project-name.vercel.app/.well-known/assetlinks.json opens properly.
